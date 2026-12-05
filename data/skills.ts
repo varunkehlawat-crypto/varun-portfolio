@@ -32,7 +32,7 @@ export const SKILLS: SkillItem[] = [
 
   // Familiar (additional tools & coursework)
   { id: 'vite', name: 'Vite', iconKey: 'vite', color: '#a78bfa', category: 'familiar', evidence: 'Abroadly, DocBook, Wares Ledger' },
-  { id: 'threejs', name: 'Three.js', iconKey: 'threejs', color: '#ffffff', category: 'familiar', evidence: 'Portfolio 3D Hero' },
+  { id: 'threejs', name: 'Three.js', iconKey: 'threejs', color: '#ffffff', category: 'familiar', evidence: 'AI-assisted 3D visuals (Portfolio)' },
   { id: 'python', name: 'Python', iconKey: 'python', color: '#f7c948', category: 'familiar', evidence: 'BCA AI & DS coursework' },
 ];
 

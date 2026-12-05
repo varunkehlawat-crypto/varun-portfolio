@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowRight, FileText, Mail } from 'lucide-react';
-import { PROFILE, RESUME_PATH } from '@/data/profile';
+import { ArrowRight, Mail } from 'lucide-react';
+import { PROFILE } from '@/data/profile';
 import { PROJECTS } from '@/data/projects';
 import { PRIMARY_SKILLS } from '@/data/skills';
 import { StatCounter } from '@/frontend/components/StatCounter';
@@ -23,7 +23,7 @@ export function HeroSection() {
       <div className="max-w-6xl mx-auto w-full">
         <div className="max-w-2xl">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#8E8880] mb-6 px-3.5 py-1.5 rounded-full bg-[#0E0D0C]/85 border border-[rgba(244,241,234,0.12)]">
+          <div className="inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#C8C2B8] mb-6 px-3.5 py-1.5 rounded-full glass-card">
             <span className="w-2 h-2 rounded-full bg-[#E8552E] flex-shrink-0" aria-hidden="true" />
             <span>Full-Stack Developer · Delhi, India</span>
           </div>
@@ -38,11 +38,11 @@ export function HeroSection() {
             {PROFILE.heroBio}
           </p>
 
-          {/* Primary CTAs */}
+          {/* Primary CTAs (no Resume button) */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-12">
             <a
               href="#work"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-all shadow-[0_10px_28px_rgba(232,85,46,0.28)]"
               style={{ textDecoration: 'none' }}
             >
               <span>Selected Work</span>
@@ -50,19 +50,8 @@ export function HeroSection() {
             </a>
 
             <a
-              href={RESUME_PATH}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-sm font-medium bg-[#0E0D0C]/90 text-[#F4F1EA] border border-[rgba(244,241,234,0.16)] hover:border-[#E8552E] transition-colors"
-              style={{ textDecoration: 'none' }}
-            >
-              <FileText className="w-4 h-4 text-[#E8552E]" aria-hidden="true" />
-              <span>Resume</span>
-            </a>
-
-            <a
               href="#contact"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 text-sm font-medium text-[#8E8880] hover:text-[#F4F1EA] transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-sm font-medium text-[#F4F1EA] glass-card hover:border-[#E8552E] transition-colors"
               style={{ textDecoration: 'none' }}
             >
               <Mail className="w-4 h-4 text-[#E8552E]" aria-hidden="true" />
@@ -70,13 +59,10 @@ export function HeroSection() {
             </a>
           </div>
 
-          {/* Checkable factual counters */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-[rgba(244,241,234,0.09)]">
+          {/* Checkable factual counters inside frosted glass tiles */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/[0.08]">
             {STATS.map(({ val, label }) => (
-              <div
-                key={label}
-                className="p-3.5 rounded-xl bg-[#0E0D0C]/85 border border-[rgba(244,241,234,0.09)]"
-              >
+              <div key={label} className="p-3.5 rounded-2xl glass-card">
                 <div className="font-serif text-3xl sm:text-4xl text-[#F4F1EA] leading-none">
                   <StatCounter to={val} />
                 </div>

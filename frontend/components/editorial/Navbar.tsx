@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FileText, Menu, X } from 'lucide-react';
-import { RESUME_PATH } from '@/data/profile';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Work', href: '#work' },
@@ -25,7 +24,7 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 bg-[#070707]/85 backdrop-blur-md border-b border-[rgba(244,241,234,0.09)]">
+    <header className="fixed top-0 left-0 right-0 z-40 bg-[#070707]/60 backdrop-blur-xl border-b border-white/[0.08]">
       <nav
         aria-label="Primary"
         className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-8 py-3"
@@ -38,13 +37,13 @@ export function Navbar() {
           VARUN<span className="text-[#E8552E]">.</span>
         </a>
 
-        {/* Desktop navigation */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-8">
+        {/* Desktop navigation inside a frosted glass pill */}
+        <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-md">
           {NAV_LINKS.map((item) => (
             <a
               key={item.label}
               href={item.href}
-              className="text-sm text-[#8E8880] hover:text-[#F4F1EA] transition-colors py-2"
+              className="px-3.5 py-1.5 rounded-full text-sm text-[#A59F96] hover:text-[#F4F1EA] hover:bg-white/[0.06] transition-colors"
               style={{ textDecoration: 'none' }}
             >
               {item.label}
@@ -54,14 +53,12 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <a
-            href={RESUME_PATH}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
+            href="#contact"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#F4F1EA] glass-card hover:border-[#E8552E] transition-colors"
             style={{ textDecoration: 'none' }}
           >
-            <FileText className="w-4 h-4" aria-hidden="true" />
-            <span>Resume</span>
+            <span>Let&apos;s Talk</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#E8552E]" aria-hidden="true" />
           </a>
 
           <button
@@ -85,14 +82,14 @@ export function Navbar() {
       {mobileOpen && (
         <div
           id="editorial-mobile-menu"
-          className="md:hidden bg-[#0E0D0C] border-t border-[rgba(244,241,234,0.09)] px-4 py-4 flex flex-col gap-1"
+          className="md:hidden bg-[#0E0D0C]/90 backdrop-blur-xl border-t border-white/[0.08] px-4 py-4 flex flex-col gap-1"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.label}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="min-h-[44px] flex items-center px-3 rounded-lg text-base text-[#F4F1EA] hover:bg-[#131210] hover:text-[#E8552E] transition-colors"
+              className="min-h-[44px] flex items-center px-3 rounded-lg text-base text-[#F4F1EA] hover:bg-white/[0.06] hover:text-[#E8552E] transition-colors"
               style={{ textDecoration: 'none' }}
             >
               {item.label}
