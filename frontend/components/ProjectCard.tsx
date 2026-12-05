@@ -12,6 +12,7 @@ import {
   Lock,
 } from 'lucide-react';
 import type { ProjectItem, ProjectIconName } from '@/data/projects';
+import { setFocusedProject } from '@/frontend/lib/projectFocusStore';
 
 function getProjectIcon(iconName: ProjectIconName) {
   switch (iconName) {
@@ -33,6 +34,19 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
 
   return (
     <article
+      onMouseEnter={() => setFocusedProject(project.id)}
+      onMouseLeave={() => setFocusedProject(null)}
+      onFocus={() => setFocusedProject(project.id)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setFocusedProject(null);
+        }
+      }}
+      onPointerDown={(e) => {
+        if (e.pointerType !== 'mouse') {
+          setFocusedProject(project.id);
+        }
+      }}
       className="h-full p-6 sm:p-7 rounded-2xl flex flex-col gap-5 relative overflow-hidden group transition-colors duration-300"
       style={{
         background: 'linear-gradient(135deg, rgba(10,10,26,0.92), rgba(5,5,15,0.96))',

@@ -15,20 +15,7 @@ import { StatCounter } from '@/frontend/components/StatCounter';
 import { ContactSection } from '@/frontend/components/ContactSection';
 import { TypewriterRoles } from '@/frontend/components/ui/typewriter-roles';
 import { InView } from '@/frontend/components/ui/in-view';
-
-const ThreeScene = dynamic(() => import('@/frontend/components/canvas/ThreeScene'), {
-  ssr: false,
-  loading: () => (
-    <div
-      className="w-full h-full"
-      aria-hidden="true"
-      style={{
-        background:
-          'radial-gradient(circle at 50% 42%, rgba(53,228,255,0.14) 0%, rgba(162,119,255,0.08) 32%, rgba(7,10,20,1) 72%)',
-      }}
-    />
-  ),
-});
+import { SceneBackground } from '@/frontend/components/three/SceneBackground';
 
 const GitHubHeatmap = dynamic(() => import('@/frontend/components/GitHubHeatmap'), {
   ssr: false,
@@ -60,7 +47,8 @@ export default function HomePage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen overflow-x-hidden" style={{ background: 'var(--bg)' }}>
+      <SceneBackground />
+      <div id="top" className="min-h-screen overflow-x-hidden">
         {/* Skip to main content link for keyboard accessibility */}
         <a
           href="#main-content"
@@ -185,16 +173,12 @@ export default function HomePage() {
         <main id="main-content">
           {/* ── Hero ──────────────────────────────────────────────── */}
           <section className="relative min-h-[92vh] flex flex-col items-center justify-center overflow-hidden pt-24 pb-16 px-4 sm:px-6">
-            <div className="absolute inset-0 z-0">
-              <ThreeScene className="w-full h-full" />
-            </div>
-
             {/* Contrast overlays */}
             <div
               className="absolute inset-0 z-[1] pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(7,10,20,0.25) 0%, rgba(7,10,20,0.82) 100%)',
+                  'radial-gradient(ellipse at center, rgba(7,10,20,0.45) 0%, rgba(7,10,20,0.82) 100%)',
               }}
               aria-hidden="true"
             />
