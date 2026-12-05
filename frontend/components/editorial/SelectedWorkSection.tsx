@@ -1,17 +1,21 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { PROJECTS, type ProjectItem } from '@/data/projects';
+import type { CmsProject } from '@/backend/lib/portfolio-types';
+import type { ProjectItem } from '@/data/projects';
 import { ProjectCardDeck3D } from './ProjectCardDeck3D';
 import { ProjectCaseStudyModal } from './ProjectCaseStudyModal';
 
-export function SelectedWorkSection() {
+interface SelectedWorkSectionProps {
+  projects: CmsProject[];
+}
+
+export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
   const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const handleCloseModal = () => {
     setSelectedProject(null);
-    // Restore keyboard focus to the control that opened the expanded preview modal
     requestAnimationFrame(() => {
       triggerBtnRef.current?.focus();
     });
@@ -34,7 +38,7 @@ export function SelectedWorkSection() {
         </div>
 
         <ProjectCardDeck3D
-          projects={PROJECTS}
+          projects={projects}
           onOpenPreview={(project, triggerEl) => {
             triggerBtnRef.current = triggerEl;
             setSelectedProject(project);

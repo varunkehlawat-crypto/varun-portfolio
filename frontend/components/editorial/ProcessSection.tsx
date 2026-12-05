@@ -1,54 +1,18 @@
 import { Compass, LayoutGrid, Rocket, Sparkles, type LucideIcon } from 'lucide-react';
+import type { CmsProcessStep, ProcessIconName } from '@/backend/lib/portfolio-types';
 
-interface ProcessStep {
-  readonly code: string;
-  readonly numeral: string;
-  readonly title: string;
-  readonly detail: string;
-  readonly deliverable: string;
-  readonly icon: LucideIcon;
+const PROCESS_ICONS: Record<ProcessIconName, LucideIcon> = {
+  compass: Compass,
+  layout: LayoutGrid,
+  sparkles: Sparkles,
+  rocket: Rocket,
+};
+
+interface ProcessSectionProps {
+  steps: CmsProcessStep[];
 }
 
-const PROCESS_STEPS: readonly ProcessStep[] = [
-  {
-    code: '01',
-    numeral: '01',
-    title: 'Scope & Architecture',
-    detail:
-      'Clarify user roles, database schemas, and API route contracts upfront so frontend and backend stay aligned.',
-    deliverable: 'Schema & API Contract',
-    icon: Compass,
-  },
-  {
-    code: '02',
-    numeral: '02',
-    title: 'Modern UI & Prototyping',
-    detail:
-      'Build clean, mobile-first glassmorphic interfaces with accessible contrast, keyboard navigation, and fluid spacing.',
-    deliverable: 'Responsive Glass UI',
-    icon: LayoutGrid,
-  },
-  {
-    code: '03',
-    numeral: '03',
-    title: 'Full-Stack + AI Workflow',
-    detail:
-      'Implement REST APIs, database persistence, and JWT auth — pairing solid fundamentals with AI-assisted iteration for interactive 3D & motion polish.',
-    deliverable: 'APIs, Auth & Motion',
-    icon: Sparkles,
-  },
-  {
-    code: '04',
-    numeral: '04',
-    title: 'Audit, Test & Deploy',
-    detail:
-      'Verify security headers, responsive views across 360px–1440px, clean TypeScript builds, and live production behavior.',
-    deliverable: 'Verified Production',
-    icon: Rocket,
-  },
-];
-
-export function ProcessSection() {
+export function ProcessSection({ steps }: ProcessSectionProps) {
   return (
     <section
       id="process"
@@ -70,32 +34,29 @@ export function ProcessSection() {
 
         {/* Connected Glass Workflow */}
         <div className="relative">
-          {/* Desktop horizontal glowing connector behind step icons */}
           <div
             className="hidden lg:block pointer-events-none absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-transparent via-[#E8552E]/45 to-transparent"
             aria-hidden="true"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {PROCESS_STEPS.map((step) => {
-              const Icon = step.icon;
+            {steps.map((step) => {
+              const Icon = PROCESS_ICONS[step.iconName] ?? Compass;
               return (
                 <article
-                  key={step.code}
+                  key={step.id}
                   className="group glass-card rounded-2xl p-6 flex flex-col justify-between gap-6 relative overflow-hidden hover:-translate-y-1 hover:border-[rgba(232,85,46,0.45)]"
                 >
-                  {/* Subtle hover radial ember sheen */}
                   <div
                     className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#E8552E]/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     aria-hidden="true"
                   />
 
-                  {/* Giant watermark numeral */}
                   <span
                     className="pointer-events-none select-none absolute top-3 right-4 font-serif italic text-6xl leading-none text-white/[0.05] group-hover:text-[#E8552E]/15 transition-colors"
                     aria-hidden="true"
                   >
-                    {step.numeral}
+                    {step.code}
                   </span>
 
                   <div className="relative z-10 space-y-5">

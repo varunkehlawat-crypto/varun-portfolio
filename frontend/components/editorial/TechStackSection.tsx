@@ -1,8 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { GITHUB_USERNAME } from '@/data/profile';
-import { FAMILIAR_SKILLS, PRIMARY_SKILLS } from '@/data/skills';
+import type { CmsSkill } from '@/backend/lib/portfolio-types';
 import { TechIcon } from '@/frontend/components/TechIcon';
 
 const GitHubHeatmap = dynamic(() => import('@/frontend/components/GitHubHeatmap'), {
@@ -15,7 +14,15 @@ const GitHubHeatmap = dynamic(() => import('@/frontend/components/GitHubHeatmap'
   ),
 });
 
-export function TechStackSection() {
+interface TechStackSectionProps {
+  skills: CmsSkill[];
+  githubUsername: string;
+}
+
+export function TechStackSection({ skills, githubUsername }: TechStackSectionProps) {
+  const primarySkills = skills.filter((s) => s.category === 'primary');
+  const familiarSkills = skills.filter((s) => s.category === 'familiar');
+
   return (
     <section
       id="stack"
@@ -42,7 +49,7 @@ export function TechStackSection() {
               Primary Stack
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-              {PRIMARY_SKILLS.map((skill) => (
+              {primarySkills.map((skill) => (
                 <div
                   key={skill.id}
                   className="editorial-card editorial-card-hover rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
@@ -67,7 +74,7 @@ export function TechStackSection() {
               Familiar With
             </h3>
             <div className="flex flex-wrap gap-3">
-              {FAMILIAR_SKILLS.map((skill) => (
+              {familiarSkills.map((skill) => (
                 <div
                   key={skill.id}
                   className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0E0D0C] border border-[rgba(244,241,234,0.1)]"
@@ -87,7 +94,7 @@ export function TechStackSection() {
 
         {/* GitHub Activity */}
         <div id="github" className="pt-10 border-t border-[rgba(244,241,234,0.09)]">
-          <GitHubHeatmap username={GITHUB_USERNAME} />
+          <GitHubHeatmap username={githubUsername} />
         </div>
       </div>
     </section>

@@ -11,7 +11,7 @@ import { useIntroReplayToken } from '@/frontend/lib/particleShapeStore';
  * - Runs once per browser session (re-playable via Footer "Replay Intro").
  * - Skips immediately on prefers-reduced-motion, click, or Escape.
  */
-export function PreloaderOverlay() {
+export function PreloaderOverlay({ enabled = true }: { enabled?: boolean }) {
   const reducedMotion = useReducedMotion();
   const replayToken = useIntroReplayToken();
 
@@ -33,6 +33,10 @@ export function PreloaderOverlay() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) {
+      setVisible(false);
+      return;
+    }
     if (reducedMotion === null) return;
     if (reducedMotion) {
       setVisible(false);
@@ -90,7 +94,7 @@ export function PreloaderOverlay() {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [reducedMotion, replayToken, dismiss]);
+  }, [enabled, reducedMotion, replayToken, dismiss]);
 
   if (!visible) return null;
 

@@ -15,6 +15,7 @@ import {
   Server,
 } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
+import { trackEvent } from '@/frontend/lib/track';
 import { LiveIframePreview, type IframePreviewStatus } from './LiveIframePreview';
 
 /**
@@ -493,7 +494,10 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                                   href={project.liveUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    trackEvent('project_live_click', { target: project.title });
+                                  }}
                                   className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full text-[11px] font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
                                   style={{ textDecoration: 'none' }}
                                 >
@@ -507,7 +511,10 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                                   href={project.repoUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    trackEvent('project_code_click', { target: project.title });
+                                  }}
                                   className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-full text-[11px] font-medium text-[#F4F1EA] bg-[#131210]/90 border border-[rgba(244,241,234,0.18)] hover:border-[#E8552E] transition-colors"
                                   style={{ textDecoration: 'none' }}
                                 >
@@ -526,7 +533,12 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                                   href={project.backendRepoUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    trackEvent('project_code_click', {
+                                      target: `${project.title} (Backend)`,
+                                    });
+                                  }}
                                   className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-full text-[11px] font-medium text-[#F4F1EA] bg-[#131210]/90 border border-[rgba(244,241,234,0.18)] hover:border-[#E8552E] transition-colors"
                                   style={{ textDecoration: 'none' }}
                                 >
@@ -731,6 +743,9 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                     href={activeMobileProject.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('project_live_click', { target: activeMobileProject.title })
+                    }
                     className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
                     style={{ textDecoration: 'none' }}
                   >
@@ -759,6 +774,9 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                     href={activeMobileProject.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('project_code_click', { target: activeMobileProject.title })
+                    }
                     className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-[#F4F1EA] border border-[rgba(244,241,234,0.16)] hover:border-[#E8552E] transition-colors"
                     style={{ textDecoration: 'none' }}
                   >
@@ -777,6 +795,11 @@ export function ProjectCardDeck3D({ projects, onOpenPreview }: ProjectCardDeck3D
                     href={activeMobileProject.backendRepoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('project_code_click', {
+                        target: `${activeMobileProject.title} (Backend)`,
+                      })
+                    }
                     className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-[#F4F1EA] border border-[rgba(244,241,234,0.16)] hover:border-[#E8552E] transition-colors"
                     style={{ textDecoration: 'none' }}
                   >

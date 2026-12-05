@@ -1,56 +1,49 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { PROFILE } from '@/data/profile';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '@/frontend/hooks/useReducedMotion';
 
-interface ManifestoToken {
-  text: string;
-  accent?: boolean;
+const ACCENT_TERMS = new Set(['varun', 'kehlawat', 'full-stack', 'interfaces', 'apis', 'code']);
+
+interface ScrollManifestoProps {
+  manifestoText: string;
+  education: string;
+  roleSummary: string;
 }
 
-const MANIFESTO_TOKENS: ManifestoToken[] = [
-  { text: 'I' },
-  { text: 'am' },
-  { text: 'Varun' },
-  { text: 'Kehlawat,', accent: true },
-  { text: 'a' },
-  { text: 'BCA' },
-  { text: '(AI' },
-  { text: '&' },
-  { text: 'DS)' },
-  { text: 'student' },
-  { text: 'building' },
-  { text: 'full-stack', accent: true },
-  { text: 'web' },
-  { text: 'applications' },
-  { text: 'with' },
-  { text: 'React,' },
-  { text: 'Next.js,' },
-  { text: 'TypeScript,' },
-  { text: 'Node.js,' },
-  { text: 'and' },
-  { text: 'Express' },
-  { text: '—' },
-  { text: 'shipping' },
-  { text: 'clean' },
-  { text: 'interfaces,', accent: true },
-  { text: 'secure' },
-  { text: 'APIs,', accent: true },
-  { text: 'and' },
-  { text: 'maintainable' },
-  { text: 'code.', accent: true },
-];
-
-export function ScrollManifesto() {
+export function ScrollManifesto({
+  manifestoText,
+  education,
+  roleSummary,
+}: ScrollManifestoProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
-  const [litCount, setLitCount] = useState<number>(MANIFESTO_TOKENS.length);
+
+  const tokens = useMemo(
+    () =>
+      manifestoText
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => {
+          const normalized = word.toLowerCase().replace(/[.,!?;:()]/g, '');
+          return {
+            text: word,
+            accent: ACCENT_TERMS.has(normalized),
+          };
+        }),
+    [manifestoText],
+  );
+
+  const [litCount, setLitCount] = useState<number>(tokens.length);
+
+  useEffect(() => {
+    setLitCount(tokens.length);
+  }, [tokens.length]);
 
   useEffect(() => {
     if (reducedMotion === null) return;
     if (reducedMotion) {
-      setLitCount(MANIFESTO_TOKENS.length);
+      setLitCount(tokens.length);
       return;
     }
 
@@ -64,12 +57,11 @@ export function ScrollManifesto() {
 
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      // Illuminate progressively as the section travels from 85% down to 25% of viewport
       const start = vh * 0.85;
       const end = vh * 0.25 - rect.height * 0.35;
       const raw = (start - rect.top) / Math.max(1, start - end);
       const clamped = Math.max(0.15, Math.min(1, raw));
-      setLitCount(Math.round(clamped * MANIFESTO_TOKENS.length));
+      setLitCount(Math.round(clamped * tokens.length));
     };
 
     const schedule = () => {
@@ -87,7 +79,7 @@ export function ScrollManifesto() {
       window.removeEventListener('resize', schedule);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, tokens.length]);
 
   return (
     <section
@@ -105,7 +97,7 @@ export function ScrollManifesto() {
         </div>
 
         <p className="font-serif text-3xl sm:text-5xl md:text-[56px] leading-[1.14] tracking-tight mb-10">
-          {MANIFESTO_TOKENS.map((token, index) => {
+          {tokens.map((token, index) => {
             const isLit = index < litCount;
             const colorClass = !isLit
               ? 'text-[#666058]'
@@ -129,13 +121,13 @@ export function ScrollManifesto() {
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F4F1EA] block mb-1">
               Education
             </span>
-            {PROFILE.education}
+            {education}
           </div>
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F4F1EA] block mb-1">
               Target Roles · Base
             </span>
-            Full-Stack Developer Internships &amp; Fresher Roles · {PROFILE.location}
+            {roleSummary}
           </div>
         </div>
       </div>

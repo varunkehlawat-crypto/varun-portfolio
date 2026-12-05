@@ -1,19 +1,43 @@
 'use client';
 
-import { ArrowRight, Mail } from 'lucide-react';
-import { PROFILE } from '@/data/profile';
-import { PROJECTS } from '@/data/projects';
-import { PRIMARY_SKILLS } from '@/data/skills';
+import { ArrowRight, FileText, Mail } from 'lucide-react';
+import type { CmsProject, CmsSkill, SiteSettings } from '@/backend/lib/portfolio-types';
 import { StatCounter } from '@/frontend/components/StatCounter';
+import { trackEvent } from '@/frontend/lib/track';
 
-const STATS = [
-  { val: PROJECTS.length, label: 'Projects Built' },
-  { val: PROJECTS.filter((p) => Boolean(p.liveUrl)).length, label: 'Live Deployments' },
-  { val: PRIMARY_SKILLS.length, label: 'Primary Technologies' },
-  { val: PROJECTS.filter((p) => Boolean(p.repoUrl)).length, label: 'Public Repositories' },
-];
+interface HeroSectionProps {
+  settings: SiteSettings;
+  projects: CmsProject[];
+  skills: CmsSkill[];
+}
 
-export function HeroSection() {
+function renderHeadline(headline: string) {
+  const accentPhrase = 'end-to-end';
+  const idx = headline.toLowerCase().indexOf(accentPhrase);
+  if (idx === -1) return headline;
+  const before = headline.slice(0, idx);
+  const match = headline.slice(idx, idx + accentPhrase.length);
+  const after = headline.slice(idx + accentPhrase.length);
+  return (
+    <>
+      {before}
+      <span className="italic text-[#E8552E]">{match}</span>
+      {after}
+    </>
+  );
+}
+
+export function HeroSection({ settings, projects, skills }: HeroSectionProps) {
+  const stats = [
+    { val: projects.length, label: 'Projects Built' },
+    { val: projects.filter((p) => Boolean(p.liveUrl)).length, label: 'Live Deployments' },
+    {
+      val: skills.filter((s) => s.category === 'primary').length,
+      label: 'Primary Technologies',
+    },
+    { val: projects.filter((p) => Boolean(p.repoUrl)).length, label: 'Public Repositories' },
+  ];
+
   return (
     <section
       id="top"
@@ -25,20 +49,20 @@ export function HeroSection() {
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#C8C2B8] mb-6 px-3.5 py-1.5 rounded-full glass-card">
             <span className="w-2 h-2 rounded-full bg-[#E8552E] flex-shrink-0" aria-hidden="true" />
-            <span>Full-Stack Developer · India</span>
+            <span>{settings.eyebrow}</span>
           </div>
 
           {/* Single Editorial H1 */}
           <h1 className="font-serif text-[42px] xs:text-5xl sm:text-7xl md:text-[84px] leading-[1.02] tracking-tight text-[#F4F1EA] mb-6 min-h-[136px] sm:min-h-[172px]">
-            Building <span className="italic text-[#E8552E]">end-to-end</span> web systems.
+            {renderHeadline(settings.headline)}
           </h1>
 
           {/* Grounded positioning subline */}
           <p className="text-base sm:text-lg leading-relaxed text-[#C8C2B8] max-w-xl mb-9 min-h-[132px] sm:min-h-[88px]">
-            {PROFILE.heroBio}
+            {settings.subheadline}
           </p>
 
-          {/* Primary CTAs (no Resume button) */}
+          {/* Primary CTAs */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-12">
             <a
               href="#work"
@@ -48,6 +72,22 @@ export function HeroSection() {
               <span>Selected Work</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
+
+            {settings.showResumeLink && (
+              <a
+                href={settings.resumeUrl || '/resume.pdf'}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent('resume_click', { target: settings.resumeUrl || '/resume.pdf' })
+                }
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full text-sm font-medium text-[#F4F1EA] glass-card hover:border-[#E8552E] transition-colors"
+                style={{ textDecoration: 'none' }}
+              >
+                <FileText className="w-4 h-4 text-[#E8552E]" aria-hidden="true" />
+                <span>Resume</span>
+              </a>
+            )}
 
             <a
               href="#contact"
@@ -61,7 +101,7 @@ export function HeroSection() {
 
           {/* Checkable factual counters inside frosted glass tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/[0.08]">
-            {STATS.map(({ val, label }) => (
+            {stats.map(({ val, label }) => (
               <div key={label} className="p-3.5 rounded-2xl glass-card">
                 <div className="font-serif text-3xl sm:text-4xl text-[#F4F1EA] leading-none">
                   <StatCounter to={val} />

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import type { ParticleDensityPreset } from '@/backend/lib/portfolio-types';
 import { RENDER } from '@/src/config/particleScene.config';
 import { useReducedMotion } from '@/frontend/hooks/useReducedMotion';
 import { ParticleErrorBoundary } from './ParticleErrorBoundary';
@@ -32,7 +33,11 @@ function detectTier(): EngineTier | null {
   return 'desktop';
 }
 
-export function ParticleCanvasShell() {
+export function ParticleCanvasShell({
+  densityPreset = 'balanced',
+}: {
+  densityPreset?: ParticleDensityPreset;
+}) {
   const reducedMotion = useReducedMotion();
   const [tier, setTier] = useState<EngineTier | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
@@ -138,6 +143,7 @@ export function ParticleCanvasShell() {
               <ParticleCanvas
                 tier={tier}
                 reducedMotion={Boolean(reducedMotion)}
+                densityPreset={densityPreset}
                 onReady={handleReady}
                 onFallback={handleFallback}
               />

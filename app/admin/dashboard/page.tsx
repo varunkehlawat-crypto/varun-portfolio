@@ -1,580 +1,341 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'motion/react';
-import { TechIcon } from '@/frontend/components/TechIcon';
+import type {
+  ActivityCategory,
+  ActivityLogRecord,
+  ActivityOverviewStats,
+  CmsProcessStep,
+  CmsProject,
+  CmsSkill,
+  ContactMessageRecord,
+  MessageStatus,
+  SiteSettings,
+} from '@/backend/lib/portfolio-types';
+import { AdminShell, type AdminTabId } from '@/frontend/components/admin/AdminShell';
+import { OverviewTab } from '@/frontend/components/admin/OverviewTab';
+import { SettingsTab } from '@/frontend/components/admin/SettingsTab';
+import { ProjectsTab } from '@/frontend/components/admin/ProjectsTab';
+import { SkillsProcessTab } from '@/frontend/components/admin/SkillsProcessTab';
+import { MessagesTab } from '@/frontend/components/admin/MessagesTab';
 
-type Project = { id: string; title: string; desc: string; url: string; tags: string[]; featured: boolean; color: string };
-type Skill = { id: string; name: string; icon: string; color: string };
-type Hero = { name: string; title: string; bio: string; email: string; linkedin: string; instagram: string };
-type ClientMessage = { id: string; name: string; email: string; message: string; read: boolean; created_at: string };
-
-const TAB_STYLE = (active: boolean) => ({
-  padding: '8px 18px', borderRadius: 8, border: 'none', cursor: 'pointer',
-  fontWeight: 600, fontSize: 13, transition: 'all 0.2s',
-  fontFamily: 'Inter, system-ui, sans-serif',
-  background: active ? 'rgba(124,58,237,0.3)' : 'transparent',
-  color: active ? '#a78bfa' : '#9290b0',
-  borderBottom: active ? '1px solid rgba(124,58,237,0.5)' : '1px solid transparent',
-  display: 'inline-flex', alignItems: 'center', gap: 6,
-});
-
-const INPUT_STYLE = {
-  width: '100%', padding: '10px 14px',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.1)',
-  borderRadius: 8, color: '#f1f0ff', fontSize: 13,
-  outline: 'none', boxSizing: 'border-box' as const,
-  fontFamily: 'Inter, system-ui, sans-serif',
+const DEFAULT_STATS: ActivityOverviewStats = {
+  pageViews7d: 0,
+  pageViews30d: 0,
+  projectClicks: 0,
+  resumeClicks: 0,
+  unreadMessages: 0,
+  totalMessages: 0,
 };
 
-const BTN = (variant: 'primary' | 'danger' | 'ghost' | 'success') => ({
-  padding: '8px 16px', borderRadius: 8, cursor: 'pointer',
-  fontWeight: 600, fontSize: 13, transition: 'all 0.2s',
-  fontFamily: 'Inter, system-ui, sans-serif',
-  background:
-    variant === 'primary' ? 'linear-gradient(135deg, #7c3aed, #4f46e5)'
-    : variant === 'danger' ? 'rgba(239,68,68,0.2)'
-    : variant === 'success' ? 'rgba(16,185,129,0.2)'
-    : 'rgba(255,255,255,0.06)',
-  color:
-    variant === 'primary' ? '#fff'
-    : variant === 'danger' ? '#fca5a5'
-    : variant === 'success' ? '#6ee7b7'
-    : '#9290b0',
-  border:
-    variant === 'danger' ? '1px solid rgba(239,68,68,0.3)'
-    : variant === 'success' ? '1px solid rgba(16,185,129,0.3)'
-    : variant === 'ghost' ? '1px solid rgba(255,255,255,0.1)'
-    : 'none',
-});
-
-const BRAND_ICON_MAP: Record<string, { slug: string; color: string }> = {
-  'react': { slug: 'react', color: '#61dafb' },
-  'next.js': { slug: 'nextdotjs', color: '#ffffff' },
-  'nextjs': { slug: 'nextdotjs', color: '#ffffff' },
-  'typescript': { slug: 'typescript', color: '#3178c6' },
-  'javascript': { slug: 'javascript', color: '#f7df1e' },
-  'js': { slug: 'javascript', color: '#f7df1e' },
-  'ts': { slug: 'typescript', color: '#3178c6' },
-  'node.js': { slug: 'nodedotjs', color: '#5fa04e' },
-  'nodejs': { slug: 'nodedotjs', color: '#5fa04e' },
-  'node': { slug: 'nodedotjs', color: '#5fa04e' },
-  'postgresql': { slug: 'postgresql', color: '#4169e1' },
-  'postgres': { slug: 'postgresql', color: '#4169e1' },
-  'tailwind css': { slug: 'tailwindcss', color: '#38bdf8' },
-  'tailwind': { slug: 'tailwindcss', color: '#38bdf8' },
-  'three.js': { slug: 'threedotjs', color: '#ffffff' },
-  'threejs': { slug: 'threedotjs', color: '#ffffff' },
-  'python': { slug: 'python', color: '#3776ab' },
-  'supabase': { slug: 'supabase', color: '#3ecf8e' },
-  'git': { slug: 'git', color: '#f05032' },
-  'github': { slug: 'github', color: '#ffffff' },
-  'prisma': { slug: 'prisma', color: '#ffffff' },
-  'mongodb': { slug: 'mongodb', color: '#47a248' },
-  'docker': { slug: 'docker', color: '#2496ed' },
-  'graphql': { slug: 'graphql', color: '#e10098' },
-  'redis': { slug: 'redis', color: '#dc382d' },
-  'flutter': { slug: 'flutter', color: '#02569b' },
-  'aws': { slug: 'amazonwebservices', color: '#ff9900' },
-  'firebase': { slug: 'firebase', color: '#ffca28' },
-  'figma': { slug: 'figma', color: '#f24e1e' },
-  'rust': { slug: 'rust', color: '#ffffff' },
-  'go': { slug: 'go', color: '#00add8' },
-  'golang': { slug: 'go', color: '#00add8' },
-  'kubernetes': { slug: 'kubernetes', color: '#326ce5' },
-  'k8s': { slug: 'kubernetes', color: '#326ce5' },
-  'vue': { slug: 'vuedotjs', color: '#4fc08d' },
-  'vue.js': { slug: 'vuedotjs', color: '#4fc08d' },
-  'angular': { slug: 'angular', color: '#dd0031' },
-  'html': { slug: 'html5', color: '#e34f26' },
-  'css': { slug: 'css3', color: '#1572b6' },
-  'sass': { slug: 'sass', color: '#cc6699' },
-  'c++': { slug: 'cplusplus', color: '#00599c' },
-  'cpp': { slug: 'cplusplus', color: '#00599c' },
-  'ai / ml': { slug: 'tensorflow', color: '#ff6f00' },
-  'ai': { slug: 'openai', color: '#ffffff' },
-};
-
-function autoResolveSkillIcon(name: string) {
-  const clean = name.trim().toLowerCase();
-  if (!clean) return { icon: '', color: '#7c3aed' };
-
-  if (BRAND_ICON_MAP[clean]) {
-    const item = BRAND_ICON_MAP[clean];
-    return {
-      icon: clean.replace(/[^a-z0-9]/g, ''),
-      color: item.color,
-    };
-  }
-
-  return {
-    icon: clean.replace(/[^a-z0-9]/g, ''),
-    color: '#a78bfa',
-  };
-}
-
-function formatDate(isoStr: string) {
-  try {
-    const d = new Date(isoStr);
-    return d.toLocaleString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric',
-      hour: 'numeric', minute: '2-digit', hour12: true,
-    });
-  } catch {
-    return isoStr;
-  }
-}
-
-export default function AdminDashboard() {
+export default function AdminDashboardPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<'hero' | 'projects' | 'skills' | 'inbox'>('hero');
-  const [data, setData] = useState<{ hero: Hero; projects: Project[]; skills: Skill[] } | null>(null);
-  const [messages, setMessages] = useState<ClientMessage[]>([]);
-  const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState('');
-  const [newProject, setNewProject] = useState<Partial<Project>>({ title: '', desc: '', url: '', tags: [], featured: false, color: '#7c3aed' });
-  const [newSkill, setNewSkill] = useState<Partial<Skill>>({ name: '', icon: '⭐', color: '#7c3aed' });
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [activeTab, setActiveTab] = useState<AdminTabId>('overview');
+  const [loading, setLoading] = useState(true);
+  const [storageMode, setStorageMode] = useState<'supabase' | 'memory'>('memory');
 
-  useEffect(() => {
-    fetch('/api/portfolio').then(r => r.json()).then(setData);
-    fetchMessages();
+  const [stats, setStats] = useState<ActivityOverviewStats>(DEFAULT_STATS);
+  const [logs, setLogs] = useState<ActivityLogRecord[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+  const [projects, setProjects] = useState<CmsProject[]>([]);
+  const [skills, setSkills] = useState<CmsSkill[]>([]);
+  const [processSteps, setProcessSteps] = useState<CmsProcessStep[]>([]);
+  const [messages, setMessages] = useState<ContactMessageRecord[]>([]);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const notify = useCallback((text: string, type: 'success' | 'error' = 'success') => {
+    setToast({ text, type });
+    setTimeout(() => setToast(null), 3200);
   }, []);
 
-  function fetchMessages() {
-    fetch('/api/contact')
-      .then(r => r.json())
-      .then(res => {
-        if (res.messages) setMessages(res.messages);
-      })
-      .catch(() => {});
+  const authFetch = useCallback(
+    async (input: string, init?: RequestInit) => {
+      const res = await fetch(input, init);
+      if (res.status === 401) {
+        router.replace('/admin');
+        throw new Error('Unauthorized');
+      }
+      return res;
+    },
+    [router],
+  );
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [settingsRes, projectsRes, skillsRes, processRes, msgRes, actRes] = await Promise.all([
+        authFetch('/api/admin/settings'),
+        authFetch('/api/admin/projects'),
+        authFetch('/api/admin/skills'),
+        authFetch('/api/admin/process'),
+        authFetch('/api/admin/messages'),
+        authFetch('/api/admin/activity'),
+      ]);
+
+      const [settingsJson, projectsJson, skillsJson, processJson, msgJson, actJson] =
+        await Promise.all([
+          settingsRes.json(),
+          projectsRes.json(),
+          skillsRes.json(),
+          processRes.json(),
+          msgRes.json(),
+          actRes.json(),
+        ]);
+
+      setSettings(settingsJson.settings);
+      setStorageMode(settingsJson.storageMode || 'memory');
+      setProjects(projectsJson.projects || []);
+      setSkills(skillsJson.skills || []);
+      setProcessSteps(processJson.processSteps || []);
+      setMessages(msgJson.messages || []);
+      setStats(actJson.stats || DEFAULT_STATS);
+      setLogs(actJson.logs || []);
+    } catch (err) {
+      if (err instanceof Error && err.message !== 'Unauthorized') {
+        notify('Failed to load dashboard data.', 'error');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [authFetch, notify]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  async function refreshActivity(category?: ActivityCategory) {
+    const query = category ? `?category=${encodeURIComponent(category)}` : '';
+    const res = await authFetch(`/api/admin/activity${query}`);
+    const data = await res.json();
+    setStats(data.stats || DEFAULT_STATS);
+    setLogs(data.logs || []);
   }
 
-  function showToast(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(''), 3000);
+  async function clearOldLogs(olderThanDays: number) {
+    await authFetch(`/api/admin/activity?olderThanDays=${olderThanDays}`, { method: 'DELETE' });
+    await refreshActivity();
+    notify(olderThanDays === 0 ? 'Cleared all activity logs.' : 'Cleared logs older than 30 days.');
   }
 
-  async function saveHero() {
-    setSaving(true);
-    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hero: data?.hero }) });
-    setSaving(false);
-    showToast('✅ Hero section saved!');
+  async function saveSettings(next: SiteSettings) {
+    const res = await authFetch('/api/admin/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(next),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || 'Could not save settings.', 'error');
+      return;
+    }
+    setSettings(data.settings);
+    await refreshActivity();
+    notify('Saved site settings.');
   }
 
-  async function saveProject(project: Partial<Project>) {
-    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project }) });
-    const fresh = await fetch('/api/portfolio').then(r => r.json());
-    setData(fresh);
-    setNewProject({ title: '', desc: '', url: '', tags: [], featured: false, color: '#7c3aed' });
-    setEditingProject(null);
-    showToast('✅ Project saved!');
+  async function saveProject(project: Partial<CmsProject> & { title: string; summary: string }) {
+    const res = await authFetch('/api/admin/projects', {
+      method: project.id ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(project),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || 'Could not save project.', 'error');
+      return;
+    }
+    const listRes = await authFetch('/api/admin/projects');
+    const listJson = await listRes.json();
+    setProjects(listJson.projects || []);
+    await refreshActivity();
+    notify(`Saved "${data.project?.title || project.title}".`);
   }
 
   async function deleteProject(id: string) {
-    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deleteProject: id }) });
-    const fresh = await fetch('/api/portfolio').then(r => r.json());
-    setData(fresh);
-    showToast('🗑️ Project deleted');
+    const res = await authFetch(`/api/admin/projects?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      notify('Could not delete project.', 'error');
+      return;
+    }
+    setProjects((prev) => prev.filter((p) => p.id !== id));
+    await refreshActivity();
+    notify('Deleted project.');
   }
 
-  async function saveSkill(skill: Partial<Skill>) {
-    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skill }) });
-    const fresh = await fetch('/api/portfolio').then(r => r.json());
-    setData(fresh);
-    setNewSkill({ name: '', icon: '⭐', color: '#7c3aed' });
-    showToast('✅ Skill saved!');
+  async function reorderProjects(orderedIds: string[]) {
+    await authFetch('/api/admin/projects', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reorder', orderedIds }),
+    });
+    const listRes = await authFetch('/api/admin/projects');
+    const listJson = await listRes.json();
+    setProjects(listJson.projects || []);
+    notify('Updated project order.');
+  }
+
+  async function saveSkill(skill: Partial<CmsSkill> & { name: string }) {
+    const res = await authFetch('/api/admin/skills', {
+      method: skill.id ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(skill),
+    });
+    if (!res.ok) {
+      notify('Could not save skill.', 'error');
+      return;
+    }
+    const listRes = await authFetch('/api/admin/skills');
+    const listJson = await listRes.json();
+    setSkills(listJson.skills || []);
+    await refreshActivity();
+    notify(`Saved skill "${skill.name}".`);
   }
 
   async function deleteSkill(id: string) {
-    await fetch('/api/portfolio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deleteSkill: id }) });
-    const fresh = await fetch('/api/portfolio').then(r => r.json());
-    setData(fresh);
-    showToast('🗑️ Skill deleted');
+    const res = await authFetch(`/api/admin/skills?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      notify('Could not remove skill.', 'error');
+      return;
+    }
+    setSkills((prev) => prev.filter((s) => s.id !== id));
+    await refreshActivity();
+    notify('Removed skill.');
   }
 
-  async function toggleReadStatus(id: string, currentRead: boolean) {
-    await fetch('/api/contact', {
+  async function reorderSkills(orderedIds: string[]) {
+    await authFetch('/api/admin/skills', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, read: !currentRead }),
+      body: JSON.stringify({ action: 'reorder', orderedIds }),
     });
-    setMessages(msgs => msgs.map(m => m.id === id ? { ...m, read: !currentRead } : m));
-    showToast(!currentRead ? '✓ Marked as Read' : '✉️ Marked as Unread');
+    const listRes = await authFetch('/api/admin/skills');
+    const listJson = await listRes.json();
+    setSkills(listJson.skills || []);
+    notify('Updated skill order.');
   }
 
-  async function deleteClientMessage(id: string) {
-    await fetch(`/api/contact?id=${id}`, { method: 'DELETE' });
-    setMessages(msgs => msgs.filter(m => m.id !== id));
-    showToast('🗑️ Message deleted');
+  async function saveProcess(steps: CmsProcessStep[]) {
+    const res = await authFetch('/api/admin/process', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ processSteps: steps }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || 'Could not update process.', 'error');
+      return;
+    }
+    setProcessSteps(data.processSteps || []);
+    await refreshActivity();
+    notify('Updated Process steps.');
   }
 
-  async function logout() {
+  async function refreshMessages() {
+    const res = await authFetch('/api/admin/messages');
+    const data = await res.json();
+    setMessages(data.messages || []);
+    await refreshActivity();
+  }
+
+  async function updateMessageStatus(id: string, status: MessageStatus) {
+    const res = await authFetch('/api/admin/messages', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    });
+    if (!res.ok) {
+      notify('Failed to update status.', 'error');
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+    await refreshActivity();
+    notify(`Marked as ${status}.`);
+  }
+
+  async function deleteMessage(id: string) {
+    const res = await authFetch(`/api/admin/messages?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) {
+      notify('Failed to delete message.', 'error');
+      return;
+    }
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    await refreshActivity();
+    notify('Deleted message.');
+  }
+
+  async function handleLogout() {
     await fetch('/api/admin/logout', { method: 'POST' });
     router.push('/admin');
+    router.refresh();
   }
 
-  const unreadCount = messages.filter(m => !m.read).length;
+  if (loading || !settings) {
+    return (
+      <div className="min-h-screen bg-[#070707] text-[#A8A298] flex items-center justify-center font-mono text-xs uppercase tracking-[0.18em]">
+        Loading workspace...
+      </div>
+    );
+  }
 
-  if (!data) return (
-    <div style={{ minHeight: '100vh', background: '#05050f', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9290b0', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      Loading…
-    </div>
-  );
+  const unreadCount = messages.filter((m) => m.status === 'unread').length;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#05050f', fontFamily: 'Inter, system-ui, sans-serif', color: '#f1f0ff' }}>
-      {/* Topbar */}
-      <nav className="sticky top-0 z-50 flex items-center justify-between px-4 sm:px-8 py-3.5 flex-wrap gap-2"
-        style={{
-          background: 'rgba(5,5,15,0.85)', backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
-        }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 20 }}>⚡</span>
-          <span style={{ fontWeight: 800, fontSize: 16, letterSpacing: '-0.02em' }}>Portfolio Admin</span>
-          <span className="hidden xs:inline-block" style={{
-            padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-            background: 'rgba(16,185,129,0.15)', color: '#34d399', border: '1px solid rgba(16,185,129,0.3)',
-          }}>LIVE</span>
-        </div>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={() => window.open('/', '_blank')} style={BTN('ghost')}>View Site ↗</button>
-          <button onClick={logout} style={BTN('danger')}>Logout</button>
-        </div>
-      </nav>
+    <AdminShell
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      unreadCount={unreadCount}
+      storageMode={storageMode}
+      toast={toast}
+      onLogout={handleLogout}
+    >
+      {activeTab === 'overview' && (
+        <OverviewTab
+          stats={stats}
+          logs={logs}
+          onRefresh={refreshActivity}
+          onClearOldLogs={clearOldLogs}
+          onGoToMessages={() => setActiveTab('messages')}
+        />
+      )}
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        {/* Welcome */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: 24 }}>
-          <h1 className="text-2xl sm:text-3xl font-extrabold m-0 tracking-tight">
-            Welcome back, Varun 👋
-          </h1>
-          <p style={{ color: '#9290b0', marginTop: 6, fontSize: 14 }}>
-            Manage your portfolio content, projects, skills, and client messages.
-          </p>
-        </motion.div>
+      {activeTab === 'settings' && (
+        <SettingsTab settings={settings} onSave={saveSettings} />
+      )}
 
-        {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-[rgba(255,255,255,0.03)] rounded-xl p-1 max-w-full overflow-x-auto custom-scrollbar border border-[rgba(255,255,255,0.07)]">
-          {(['hero', 'projects', 'skills', 'inbox'] as const).map(t => (
-            <button key={t} onClick={() => setTab(t)} style={TAB_STYLE(tab === t)} className="whitespace-nowrap flex-shrink-0">
-              {t === 'hero' ? '🙋 Hero' : t === 'projects' ? '🚀 Projects' : t === 'skills' ? '🛠️ Skills' : '📨 Inbox'}
-              {t === 'inbox' && unreadCount > 0 && (
-                <span style={{
-                  padding: '1px 6px', borderRadius: 10, fontSize: 10, fontWeight: 800,
-                  background: '#7c3aed', color: '#fff', marginLeft: 4,
-                  boxShadow: '0 0 10px rgba(124,58,237,0.6)',
-                }}>
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
+      {activeTab === 'projects' && (
+        <ProjectsTab
+          projects={projects}
+          onSaveProject={saveProject}
+          onDeleteProject={deleteProject}
+          onReorderProjects={reorderProjects}
+        />
+      )}
 
-        {/* ─── HERO TAB ─── */}
-        {tab === 'hero' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="hero">
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: 28 }}>
-              <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>Hero Section</h2>
-              <div style={{ display: 'grid', gap: 14 }}>
-                {(['name', 'title', 'email', 'linkedin', 'instagram'] as const).map(field => (
-                  <div key={field}>
-                    <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>{field}</label>
-                    <input style={INPUT_STYLE} value={data.hero[field] || ''} onChange={e => setData(d => d ? { ...d, hero: { ...d.hero, [field]: e.target.value } } : d)} />
-                  </div>
-                ))}
-                <div>
-                  <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>Bio</label>
-                  <textarea style={{ ...INPUT_STYLE, height: 100, resize: 'vertical' }} value={data.hero.bio || ''} onChange={e => setData(d => d ? { ...d, hero: { ...d.hero, bio: e.target.value } } : d)} />
-                </div>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={saveHero} disabled={saving} style={{ ...BTN('primary'), padding: '12px 24px', fontSize: 14, width: 'fit-content' }}>
-                  {saving ? 'Saving…' : 'Save Hero Section →'}
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
-        )}
+      {activeTab === 'skills' && (
+        <SkillsProcessTab
+          skills={skills}
+          processSteps={processSteps}
+          onSaveSkill={saveSkill}
+          onDeleteSkill={deleteSkill}
+          onReorderSkills={reorderSkills}
+          onSaveProcess={saveProcess}
+        />
+      )}
 
-        {/* ─── PROJECTS TAB ─── */}
-        {tab === 'projects' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="projects" style={{ display: 'grid', gap: 20 }}>
-            {/* Existing Projects */}
-            {data.projects.map(p => (
-              <div key={p.id} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 14, padding: 20, display: 'flex', alignItems: 'flex-start', gap: 16 }}>
-                <div style={{ width: 6, height: 60, borderRadius: 3, background: p.color || '#7c3aed', flexShrink: 0 }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 700, fontSize: 15 }}>{p.title}</span>
-                    {p.featured && <span style={{ padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: 'rgba(124,58,237,0.2)', color: '#a78bfa', border: '1px solid rgba(124,58,237,0.3)' }}>FEATURED</span>}
-                  </div>
-                  <p style={{ color: '#9290b0', fontSize: 13, margin: '0 0 8px' }}>{p.desc}</p>
-                  <a href={p.url} target="_blank" style={{ color: '#a78bfa', fontSize: 12 }}>{p.url}</a>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-                  <button onClick={() => setEditingProject(p)} style={BTN('ghost')}>Edit</button>
-                  <button onClick={() => deleteProject(p.id)} style={BTN('danger')}>Delete</button>
-                </div>
-              </div>
-            ))}
-
-            {/* Add / Edit Form */}
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 14, padding: 24 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 16px', color: '#a78bfa' }}>
-                {editingProject ? '✏️ Edit Project' : '➕ Add New Project'}
-              </h3>
-              <div style={{ display: 'grid', gap: 12 }}>
-                {(['title', 'desc', 'url', 'color'] as const).map(field => (
-                  <div key={field}>
-                    <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>{field}</label>
-                    <input style={INPUT_STYLE} value={(editingProject || newProject)[field] || ''}
-                      onChange={e => {
-                        if (editingProject) {
-                          setEditingProject({ ...editingProject, [field]: e.target.value });
-                        } else {
-                          setNewProject(p => ({ ...p, [field]: e.target.value }));
-                        }
-                      }} />
-                  </div>
-                ))}
-                <div>
-                  <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>Tags (comma-separated)</label>
-                  <input style={INPUT_STYLE}
-                    value={((editingProject || newProject).tags || []).join(', ')}
-                    onChange={e => {
-                      const tags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
-                      if (editingProject) {
-                        setEditingProject({ ...editingProject, tags });
-                      } else {
-                        setNewProject(p => ({ ...p, tags }));
-                      }
-                    }} />
-                </div>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <motion.button whileTap={{ scale: 0.97 }} onClick={() => saveProject(editingProject || newProject)} style={{ ...BTN('primary'), padding: '10px 20px' }}>
-                    {editingProject ? 'Update Project' : 'Add Project →'}
-                  </motion.button>
-                  {editingProject && <button onClick={() => setEditingProject(null)} style={BTN('ghost')}>Cancel</button>}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* ─── SKILLS TAB ─── */}
-        {tab === 'skills' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="skills" style={{ display: 'grid', gap: 20 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
-              {data.skills.map((s: Skill) => (
-                <div key={s.id || s.name} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <TechIcon iconKey={s.icon || s.name} color={s.color || '#ffffff'} className="w-5 h-5" />
-                    <span style={{ fontWeight: 600, fontSize: 13, color: s.color || '#fff' }}>{s.name}</span>
-                  </div>
-                  <button onClick={() => deleteSkill(s.id || s.name)} style={{ ...BTN('danger'), padding: '4px 8px', fontSize: 11 }}>✕</button>
-                </div>
-              ))}
-            </div>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 14, padding: 24 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, color: '#a78bfa' }}>➕ Add Skill</h3>
-                <span style={{ fontSize: 11, color: '#9290b0', background: 'rgba(124,58,237,0.15)', padding: '3px 10px', borderRadius: 20, border: '1px solid rgba(124,58,237,0.3)' }}>
-                  ✨ Automatic Brand Icon Resolution
-                </span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 120px', gap: 12, alignItems: 'end' }}>
-                <div>
-                  <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>Skill Name</label>
-                  <input
-                    style={INPUT_STYLE}
-                    placeholder="e.g. Docker, MongoDB, GraphQL, React"
-                    value={newSkill.name || ''}
-                    onChange={e => {
-                      const val = e.target.value;
-                      const resolved = autoResolveSkillIcon(val);
-                      setNewSkill({
-                        name: val,
-                        icon: resolved.icon || '',
-                        color: resolved.color || '#7c3aed',
-                      });
-                    }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>Icon URL (Auto-fetched)</label>
-                  <input style={INPUT_STYLE} value={newSkill.icon || ''} onChange={e => setNewSkill(s => ({ ...s, icon: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>Color</label>
-                  <input style={INPUT_STYLE} value={newSkill.color || '#7c3aed'} onChange={e => setNewSkill(s => ({ ...s, color: e.target.value }))} />
-                </div>
-              </div>
-
-              {/* Live Preview */}
-              {newSkill.name && (
-                <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(255,255,255,0.04)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <span style={{ fontSize: 11, color: '#9290b0', fontWeight: 600 }}>PREVIEW:</span>
-                  <TechIcon iconKey={newSkill.icon || newSkill.name || ''} color={newSkill.color || '#ffffff'} className="w-5 h-5" />
-                  <span style={{ fontSize: 13, fontWeight: 700, color: newSkill.color || '#fff' }}>{newSkill.name}</span>
-                </div>
-              )}
-
-              <motion.button whileTap={{ scale: 0.97 }} onClick={() => saveSkill(newSkill)} style={{ ...BTN('primary'), padding: '10px 20px', marginTop: 14 }}>
-                Add Skill →
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* ─── INBOX TAB ─── */}
-        {tab === 'inbox' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="inbox" style={{ display: 'grid', gap: 20 }}>
-            {/* Header info bar */}
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 14, padding: '18px 24px',
-            }}>
-              <div>
-                <h2 style={{ fontSize: 18, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
-                  Client Inquiries
-                </h2>
-                <p style={{ color: '#9290b0', fontSize: 13, margin: '4px 0 0' }}>
-                  {messages.length} total message{messages.length === 1 ? '' : 's'} · {unreadCount} unread
-                </p>
-              </div>
-              <button onClick={fetchMessages} style={{ ...BTN('ghost'), fontSize: 12 }}>
-                🔄 Refresh
-              </button>
-            </div>
-
-            {/* Messages List */}
-            {messages.length === 0 ? (
-              <div style={{
-                textAlign: 'center', padding: '60px 24px',
-                background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.08)',
-                borderRadius: 16, color: '#9290b0',
-              }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#f1f0ff', margin: 0 }}>No messages yet</h3>
-                <p style={{ fontSize: 13, marginTop: 6, maxWidth: 400, margin: '6px auto 0' }}>
-                  When clients send inquiries using the contact form on your portfolio website, they will show up here.
-                </p>
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gap: 16 }}>
-                {messages.map(msg => (
-                  <motion.div
-                    key={msg.id}
-                    layout
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    style={{
-                      background: msg.read ? 'rgba(255,255,255,0.025)' : 'rgba(124,58,237,0.08)',
-                      border: msg.read ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(124,58,237,0.35)',
-                      borderRadius: 16,
-                      padding: 24,
-                      boxShadow: msg.read ? 'none' : '0 0 30px rgba(124,58,237,0.12)',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    {/* Header */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 14 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {/* Avatar */}
-                        <div style={{
-                          width: 44, height: 44, borderRadius: '50%',
-                          background: msg.read
-                            ? 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04))'
-                            : 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontWeight: 800, fontSize: 16, color: '#fff',
-                          flexShrink: 0,
-                        }}>
-                          {msg.name ? msg.name.charAt(0).toUpperCase() : '?'}
-                        </div>
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontWeight: 700, fontSize: 16, color: '#f1f0ff' }}>{msg.name}</span>
-                            {!msg.read && (
-                              <span style={{
-                                padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 800,
-                                background: 'rgba(124,58,237,0.3)', color: '#a78bfa',
-                                border: '1px solid rgba(124,58,237,0.5)', letterSpacing: '0.04em',
-                              }}>
-                                NEW
-                              </span>
-                            )}
-                          </div>
-                          <a href={`mailto:${msg.email}`} style={{ color: '#a78bfa', fontSize: 13, textDecoration: 'none' }}>
-                            {msg.email}
-                          </a>
-                        </div>
-                      </div>
-
-                      <span style={{ color: '#9290b0', fontSize: 12, flexShrink: 0 }}>
-                        {formatDate(msg.created_at)}
-                      </span>
-                    </div>
-
-                    {/* Message Content */}
-                    <div style={{
-                      background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.05)',
-                      borderRadius: 12, padding: '14px 18px', marginBottom: 16,
-                      color: '#d4d3e8', fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap',
-                    }}>
-                      {msg.message}
-                    </div>
-
-                    {/* Actions */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                      <a
-                        href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: Inquiry from ${msg.name}`)}&body=${encodeURIComponent(`Hi ${msg.name},\n\nThank you for reaching out via my portfolio.\n\nBest regards,\nVarun Kehlawat`)}`}
-                        style={{ ...BTN('primary'), textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}
-                      >
-                        📧 Reply via Email
-                      </a>
-
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button
-                          onClick={() => toggleReadStatus(msg.id, msg.read)}
-                          style={{ ...BTN('ghost'), fontSize: 12 }}
-                        >
-                          {msg.read ? '✉️ Mark Unread' : '✓ Mark Read'}
-                        </button>
-                        <button
-                          onClick={() => deleteClientMessage(msg.id)}
-                          style={{ ...BTN('danger'), fontSize: 12 }}
-                        >
-                          🗑️ Delete
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-      </div>
-
-      {/* Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
-            style={{
-              position: 'fixed', bottom: 24, right: 24,
-              background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.3)',
-              borderRadius: 10, padding: '12px 20px', color: '#34d399', fontWeight: 600, fontSize: 14,
-              backdropFilter: 'blur(10px)', zIndex: 1000, boxShadow: '0 0 30px rgba(16,185,129,0.2)',
-            }}>
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      {activeTab === 'messages' && (
+        <MessagesTab
+          messages={messages}
+          onUpdateStatus={updateMessageStatus}
+          onDelete={deleteMessage}
+          onRefresh={refreshMessages}
+        />
+      )}
+    </AdminShell>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, FileText, Menu, X } from 'lucide-react';
+import { trackEvent } from '@/frontend/lib/track';
 
 const NAV_LINKS = [
   { label: 'Work', href: '#work' },
@@ -11,7 +12,12 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  showResumeLink?: boolean;
+  resumeUrl?: string;
+}
+
+export function Navbar({ showResumeLink = false, resumeUrl = '/resume.pdf' }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -54,6 +60,20 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {showResumeLink && (
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('resume_click', { target: resumeUrl })}
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-[#F4F1EA] glass-card hover:border-[#E8552E] transition-colors"
+              style={{ textDecoration: 'none' }}
+            >
+              <FileText className="w-3.5 h-3.5 text-[#E8552E]" aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+          )}
+
           <a
             href="#contact"
             className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-medium text-[#F4F1EA] glass-card hover:border-[#E8552E] transition-colors"
@@ -97,6 +117,22 @@ export function Navbar() {
               {item.label}
             </a>
           ))}
+          {showResumeLink && (
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackEvent('resume_click', { target: resumeUrl });
+                setMobileOpen(false);
+              }}
+              className="min-h-[44px] flex items-center gap-2 px-3 rounded-lg text-base text-[#E8552E] hover:bg-white/[0.06] transition-colors"
+              style={{ textDecoration: 'none' }}
+            >
+              <FileText className="w-4 h-4" aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+          )}
         </div>
       )}
     </header>

@@ -16,6 +16,8 @@ interface ContactSectionProps {
   email: string;
   linkedin: string;
   github: string;
+  availabilityEnabled?: boolean;
+  availabilityLabel?: string;
 }
 
 interface FormState {
@@ -27,7 +29,13 @@ interface FormState {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function ContactSection({ email, linkedin, github }: ContactSectionProps) {
+export function ContactSection({
+  email,
+  linkedin,
+  github,
+  availabilityEnabled = true,
+  availabilityLabel = 'Open to Internships & Fresher Roles',
+}: ContactSectionProps) {
   const [form, setForm] = useState<FormState>({
     name: '',
     email: '',
@@ -135,13 +143,15 @@ export function ContactSection({ email, linkedin, github }: ContactSectionProps)
             />
 
             <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D6D0C6] px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1]">
-                <span
-                  className="w-2 h-2 rounded-full bg-[#E8552E] animate-pulse flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Open to Internships &amp; Fresher Roles</span>
-              </div>
+              {availabilityEnabled && (
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D6D0C6] px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1]">
+                  <span
+                    className="w-2 h-2 rounded-full bg-[#E8552E] animate-pulse flex-shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{availabilityLabel}</span>
+                </div>
+              )}
 
               <h2 className="font-serif text-4xl sm:text-5xl tracking-tight text-[#F4F1EA] leading-[1.05]">
                 Let&apos;s build something <span className="italic text-[#E8552E]">solid.</span>

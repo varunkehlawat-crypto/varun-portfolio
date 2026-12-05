@@ -1,78 +1,9 @@
-'use client';
+import { getPublicPortfolioData } from '@/backend/lib/portfolio-store';
+import { HomePageClient } from '@/frontend/components/editorial/HomePageClient';
 
-import { useEffect } from 'react';
-import { MotionConfig } from 'motion/react';
-import type { ParticleShapeId } from '@/src/config/particleScene.config';
-import { PROFILE } from '@/data/profile';
-import { setScrollShape } from '@/frontend/lib/particleShapeStore';
-import { ParticleCanvasShell } from '@/frontend/components/particles/ParticleCanvasShell';
-import { PreloaderOverlay } from '@/frontend/components/editorial/PreloaderOverlay';
-import { Navbar } from '@/frontend/components/editorial/Navbar';
-import { HeroSection } from '@/frontend/components/editorial/HeroSection';
-import { ScrollManifesto } from '@/frontend/components/editorial/ScrollManifesto';
-import { CapabilitiesSection } from '@/frontend/components/editorial/CapabilitiesSection';
-import { SelectedWorkSection } from '@/frontend/components/editorial/SelectedWorkSection';
-import { ProcessSection } from '@/frontend/components/editorial/ProcessSection';
-import { TechStackSection } from '@/frontend/components/editorial/TechStackSection';
-import { ContactSection } from '@/frontend/components/ContactSection';
-import { Footer } from '@/frontend/components/editorial/Footer';
+export const revalidate = 60;
 
-export default function HomePage() {
-  useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('main section[data-shape]')
-    );
-    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const shape = entry.target.getAttribute('data-shape') as ParticleShapeId | null;
-            if (shape) {
-              setScrollShape(shape);
-            }
-          }
-        }
-      },
-      { rootMargin: '-35% 0px -45% 0px', threshold: 0 }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <ParticleCanvasShell />
-      <PreloaderOverlay />
-
-      <div className="relative z-10 min-h-screen overflow-x-hidden">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#E8552E] focus:text-[#070707] focus:font-medium focus:text-sm"
-        >
-          Skip to main content
-        </a>
-
-        <Navbar />
-
-        <main id="main-content">
-          <HeroSection />
-          <ScrollManifesto />
-          <CapabilitiesSection />
-          <SelectedWorkSection />
-          <ProcessSection />
-          <TechStackSection />
-          <ContactSection
-            email={PROFILE.email}
-            linkedin={PROFILE.linkedin}
-            github={PROFILE.github}
-          />
-        </main>
-
-        <Footer />
-      </div>
-    </MotionConfig>
-  );
+export default async function HomePage() {
+  const initialData = await getPublicPortfolioData();
+  return <HomePageClient initialData={initialData} />;
 }

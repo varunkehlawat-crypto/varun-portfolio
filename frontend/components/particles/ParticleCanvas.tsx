@@ -29,9 +29,12 @@ import {
 } from '@/frontend/lib/particleShapeStore';
 import { generateAllShapeBuffers } from './shapes';
 
+import type { ParticleDensityPreset } from '@/backend/lib/portfolio-types';
+
 export interface ParticleCanvasProps {
   tier: 'desktop' | 'tablet' | 'mobile';
   reducedMotion: boolean;
+  densityPreset?: ParticleDensityPreset;
   onReady: () => void;
   onFallback: () => void;
 }
@@ -99,6 +102,7 @@ const FRAGMENT_SHADER = /* glsl */ `
 export default function ParticleCanvas({
   tier,
   reducedMotion,
+  densityPreset = 'balanced',
   onReady,
   onFallback,
 }: ParticleCanvasProps) {
@@ -108,7 +112,9 @@ export default function ParticleCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const particleCount = PARTICLE_COUNTS[tier];
+    const densityScale =
+      densityPreset === 'low' ? 0.6 : densityPreset === 'high' ? 1.25 : 1;
+    const particleCount = Math.max(400, Math.round(PARTICLE_COUNTS[tier] * densityScale));
     const isMobileLike = tier === 'mobile';
     const dprCap = isMobileLike ? RENDER.dprMaxMobile : RENDER.dprMaxDesktop;
     const activeDpr = Math.min(window.devicePixelRatio || 1, dprCap);
@@ -426,7 +432,7 @@ export default function ParticleCanvas({
         delete window.__PARTICLE_ENGINE__;
       }
     };
-  }, [tier, reducedMotion, onReady, onFallback]);
+  }, [tier, reducedMotion, densityPreset, onReady, onFallback]);
 
   return (
     <canvas
