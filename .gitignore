@@ -11,6 +11,7 @@
 /.next/
 /out/
 /build
+/dist/
 
 # environment variables (keep .env.example tracked)
 .env*
@@ -35,3 +36,7 @@ desktop.ini
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# temporary notes
+HANDOFF.md
+PROGRESS.md
