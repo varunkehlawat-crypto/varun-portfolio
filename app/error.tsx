@@ -10,35 +10,33 @@ export default function ErrorBoundary({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log error digest only in development or external telemetry
     if (process.env.NODE_ENV !== 'production') {
       console.error(error);
     }
   }, [error]);
 
   return (
-    <main className="min-h-screen bg-[#070A14] text-[#EAF0FF] flex flex-col items-center justify-center px-6 text-center">
-      <p className="text-xs font-mono uppercase tracking-widest text-red-400 mb-3">
+    <main className="min-h-screen bg-[#070707] text-[#F4F1EA] flex flex-col items-center justify-center px-6 text-center">
+      <p className="text-xs font-mono uppercase tracking-[0.2em] text-[#E8552E] mb-3">
         Unexpected Error
       </p>
-      <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-4">
-        Something went wrong
+      <h1 className="font-serif text-4xl sm:text-5xl tracking-tight mb-4">
+        Something <span className="italic text-[#E8552E]">went wrong</span>
       </h1>
-      <p className="text-sm sm:text-base text-[#96A2C6] max-w-md mb-8">
+      <p className="text-sm sm:text-base text-[#8E8880] max-w-md mb-8">
         An unexpected error occurred while rendering this page. You can retry below or return to the homepage.
       </p>
       <div className="flex flex-wrap gap-3 justify-center">
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl text-sm font-semibold text-[#04060f] transition-opacity hover:opacity-90"
-          style={{ background: 'var(--grad)' }}
+          className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-full text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
         >
           Try Again
         </button>
         <a
           href="/"
-          className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-xl text-sm font-semibold text-[#EAF0FF] bg-white/5 border border-white/15 hover:bg-white/10 transition-colors"
+          className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-full text-sm font-medium text-[#F4F1EA] border border-[rgba(244,241,234,0.18)] hover:border-[#E8552E] transition-colors"
           style={{ textDecoration: 'none' }}
         >
           Go Home
