@@ -13,13 +13,15 @@ import {
   X,
 } from 'lucide-react';
 
+import type { DataSource } from '@/server/types/portfolio';
+
 export type AdminTabId = 'overview' | 'settings' | 'projects' | 'skills' | 'messages';
 
 interface AdminShellProps {
   activeTab: AdminTabId;
   onSelectTab: (tab: AdminTabId) => void;
   unreadCount: number;
-  storageMode: 'supabase' | 'memory';
+  storageMode: DataSource;
   toast: { type: 'success' | 'error'; text: string } | null;
   onLogout: () => void;
   children: React.ReactNode;
@@ -95,7 +97,7 @@ export function AdminShell({
                 Varun <span className="italic text-[#E8552E]">Admin</span>
               </div>
               <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8880] mt-0.5">
-                {storageMode === 'supabase' ? 'Supabase Connected' : 'Local / Fallback Mode'}
+                {storageMode === 'mongodb' ? 'MongoDB Connected' : 'Local / Fallback Mode'}
               </div>
             </div>
           </div>
@@ -133,7 +135,7 @@ export function AdminShell({
             Varun <span className="italic text-[#E8552E]">Admin</span>
           </div>
           <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8E8880]">
-            {storageMode === 'supabase' ? 'Supabase' : 'Fallback Mode'}
+            {storageMode === 'mongodb' ? 'MongoDB' : 'Fallback Mode'}
           </div>
         </div>
 

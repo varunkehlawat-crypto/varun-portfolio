@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/backend/lib/auth';
+import { isAdminAuthenticated } from '@/server/lib/auth';
+import { checkRateLimit, getClientIp } from '@/server/lib/rate-limit';
+import { asTrimmedString, EMAIL_REGEX, PayloadTooLargeError, readJsonBody } from '@/server/lib/validation';
 import {
   createContactMessage,
   deleteContactMessageById,
   listContactMessages,
   updateContactMessageStatus,
-} from '@/backend/lib/portfolio-store';
-import { checkRateLimit, getClientIp } from '@/backend/lib/rate-limit';
+} from '@/server/services/portfolio';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTACT_RATE_LIMIT_MAX = 5;
 const CONTACT_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -23,7 +23,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const rate = checkRateLimit(
+    const rate = await checkRateLimit(
       'contact',
       ip,
       CONTACT_RATE_LIMIT_MAX,
@@ -40,42 +40,44 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
+    const body = await readJsonBody(request, 16 * 1024);
+    if (!body) {
       return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     }
 
-    // Honeypot check
-    if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    // Silent honeypot success so bots do not retry.
+    const website = asTrimmedString(body.website, 200);
+    if (website) {
       return NextResponse.json({ success: true });
     }
 
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
-    const email = typeof body.email === 'string' ? body.email.trim() : '';
-    const message = typeof body.message === 'string' ? body.message.trim() : '';
+    const name = asTrimmedString(body.name, 100) ?? '';
+    const email = asTrimmedString(body.email, 160)?.toLowerCase() ?? '';
+    const message = asTrimmedString(body.message, 2000) ?? '';
 
-    if (name.length < 2 || name.length > 100) {
+    if (name.length < 2) {
       return NextResponse.json(
         { error: 'Name must be between 2 and 100 characters.' },
         { status: 400 },
       );
     }
-    if (!EMAIL_REGEX.test(email) || email.length > 160) {
-      return NextResponse.json(
-        { error: 'Please provide a valid email address.' },
-        { status: 400 },
-      );
+    if (!EMAIL_REGEX.test(email)) {
+      return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 });
     }
-    if (message.length < 10 || message.length > 2000) {
+    if (message.length < 10) {
       return NextResponse.json(
         { error: 'Message must be between 10 and 2000 characters.' },
         { status: 400 },
       );
     }
 
-    const { savedToSupabase } = await createContactMessage({ name, email, message });
-    return NextResponse.json({ success: true, savedToSupabase }, { status: 201 });
-  } catch {
+    const userAgent = request.headers.get('user-agent') ?? undefined;
+    const { savedToDatabase } = await createContactMessage({ name, email, message, userAgent });
+    return NextResponse.json({ success: true, savedToDatabase }, { status: 201 });
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: 'Request payload is too large.' }, { status: 413 });
+    }
     return NextResponse.json({ error: 'Failed to send message.' }, { status: 500 });
   }
 }
@@ -85,13 +87,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {
-    const body = await request.json().catch(() => null);
-    const id = typeof body?.id === 'string' ? body.id : '';
-    if (!id) return NextResponse.json({ error: 'Message ID required' }, { status: 400 });
-    await updateContactMessageStatus(id, body.read ? 'read' : 'unread');
+    const body = await readJsonBody(request, 4 * 1024);
+    const id = asTrimmedString(body?.id, 120) ?? '';
+    if (!id) return NextResponse.json({ error: 'Message ID required.' }, { status: 400 });
+    await updateContactMessageStatus(id, body?.read ? 'read' : 'unread');
     return NextResponse.json({ success: true });
   } catch {
-    return NextResponse.json({ error: 'Failed to update' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to update message.' }, { status: 500 });
   }
 }
 
@@ -101,11 +103,11 @@ export async function DELETE(request: Request) {
   }
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'Message ID required' }, { status: 400 });
+    const id = searchParams.get('id')?.trim() ?? '';
+    if (!id) return NextResponse.json({ error: 'Message ID required.' }, { status: 400 });
     await deleteContactMessageById(id);
     return NextResponse.json({ success: true });
   } catch {
-    return NextResponse.json({ error: 'Failed to delete' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to delete message.' }, { status: 500 });
   }
 }

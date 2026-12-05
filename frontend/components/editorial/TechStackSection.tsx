@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { CmsSkill } from '@/backend/lib/portfolio-types';
+import type { CmsSkill } from '@/server/types/portfolio';
 import { TechIcon } from '@/frontend/components/TechIcon';
 
 const GitHubHeatmap = dynamic(() => import('@/frontend/components/GitHubHeatmap'), {

@@ -5,7 +5,7 @@ const cspHeader = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co",
+  "connect-src 'self'",
   "frame-src 'self' https://www.shribalajilogisticsandservices.com https://abroadly-sepia.vercel.app https://frontend-hazel-omega-56.vercel.app https://wares-ladger-frontend-theta.vercel.app",
   "frame-ancestors 'self'",
   "base-uri 'self'",

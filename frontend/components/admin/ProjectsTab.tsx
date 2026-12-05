@@ -12,7 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { CmsProject } from '@/backend/lib/portfolio-types';
+import type { CmsProject } from '@/server/types/portfolio';
 
 interface ProjectsTabProps {
   projects: CmsProject[];

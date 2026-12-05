@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { recordActivity } from '@/backend/lib/portfolio-store';
-import { checkRateLimit, getClientIp } from '@/backend/lib/rate-limit';
+import { checkRateLimit, getClientIp } from '@/server/lib/rate-limit';
+import { asTrimmedString, PayloadTooLargeError, readJsonBody } from '@/server/lib/validation';
+import { recordActivity } from '@/server/services/portfolio';
 
 const ALLOWED_EVENTS = new Set([
   'page_view',
@@ -12,25 +13,21 @@ const ALLOWED_EVENTS = new Set([
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const rate = checkRateLimit('track', ip, 60, 60 * 1000);
+    const rate = await checkRateLimit('track', ip, 60, 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json({ ok: false }, { status: 429 });
     }
 
-    const body = await request.json().catch(() => null);
-    const eventType = typeof body?.eventType === 'string' ? body.eventType : '';
+    const body = await readJsonBody(request, 4 * 1024);
+    const eventType = asTrimmedString(body?.eventType, 60) ?? '';
     if (!ALLOWED_EVENTS.has(eventType)) {
       return NextResponse.json({ error: 'Unsupported event type.' }, { status: 400 });
     }
 
-    const path =
-      typeof body?.path === 'string' ? body.path.slice(0, 120) : '/';
-    const target =
-      typeof body?.target === 'string' ? body.target.slice(0, 120) : undefined;
+    const path = asTrimmedString(body?.path, 120) || '/';
+    const target = asTrimmedString(body?.target, 120);
     const deviceType =
-      body?.deviceType === 'mobile' || body?.deviceType === 'tablet'
-        ? body.deviceType
-        : 'desktop';
+      body?.deviceType === 'mobile' || body?.deviceType === 'tablet' ? body.deviceType : 'desktop';
 
     const detailMap: Record<string, string> = {
       page_view: `Visited ${path} (${deviceType})`,
@@ -49,7 +46,10 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true }, { status: 202 });
-  } catch {
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ ok: false }, { status: 413 });
+    }
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

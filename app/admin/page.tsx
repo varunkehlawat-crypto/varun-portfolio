@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock } from 'lucide-react';
 
 export default function AdminLoginPage() {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,8 +19,9 @@ export default function AdminLoginPage() {
     try {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       if (res.ok) {
@@ -61,6 +63,27 @@ export default function AdminLoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
+              htmlFor="admin-email"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A298] mb-2"
+            >
+              Admin Email
+            </label>
+            <input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@domain.com"
+              autoComplete="email"
+              required
+              autoFocus
+              disabled={loading}
+              className="glass-input w-full min-h-[46px] px-4 py-3 rounded-xl text-sm text-[#F4F1EA] placeholder:text-[#8E8880] focus:outline-none focus:border-[#E8552E] focus:ring-2 focus:ring-[#E8552E]/30 disabled:opacity-60"
+            />
+          </div>
+
+          <div>
+            <label
               htmlFor="admin-password"
               className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A298] mb-2"
             >
@@ -74,7 +97,6 @@ export default function AdminLoginPage() {
               placeholder="Enter passphrase"
               autoComplete="current-password"
               required
-              autoFocus
               disabled={loading}
               className="glass-input w-full min-h-[46px] px-4 py-3 rounded-xl text-sm text-[#F4F1EA] placeholder:text-[#8E8880] focus:outline-none focus:border-[#E8552E] focus:ring-2 focus:ring-[#E8552E]/30 disabled:opacity-60"
             />

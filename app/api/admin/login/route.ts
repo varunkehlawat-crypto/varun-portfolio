@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
-import { ADMIN_COOKIE_NAME, signAdminToken } from '@/backend/lib/auth';
-import { recordActivity } from '@/backend/lib/portfolio-store';
-import { checkRateLimit, getClientIp, resetRateLimit } from '@/backend/lib/rate-limit';
+import {
+  ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_SECONDS,
+  adminCookieOptions,
+  signAdminToken,
+  verifyAdminCredentials,
+} from '@/server/lib/auth';
+import { checkRateLimit, getClientIp, resetRateLimit } from '@/server/lib/rate-limit';
+import { asTrimmedString, PayloadTooLargeError, readJsonBody } from '@/server/lib/validation';
+import { recordActivity } from '@/server/services/portfolio';
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
@@ -15,7 +21,7 @@ function sleep(ms: number) {
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
-    const rate = checkRateLimit('admin-login', ip, MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS);
+    const rate = await checkRateLimit('admin-login', ip, MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS);
 
     if (!rate.allowed) {
       return NextResponse.json(
@@ -27,22 +33,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json().catch(() => null);
-    const password = typeof body?.password === 'string' ? body.password : '';
+    const body = await readJsonBody(request, 4 * 1024);
+    const email = asTrimmedString(body?.email, 160) ?? '';
+    const password = typeof body?.password === 'string' ? body.password.slice(0, 200) : '';
 
-    const hash = process.env.ADMIN_PASSWORD_HASH;
-    if (!hash || !process.env.JWT_SECRET) {
-      return NextResponse.json({ error: 'Authentication is not configured.' }, { status: 500 });
+    if (!email || !password) {
+      await sleep(FAILURE_DELAY_MS);
+      return NextResponse.json({ error: 'Email and password are required.' }, { status: 400 });
     }
 
-    if (!password || !(await bcrypt.compare(password, hash))) {
+    const status = await verifyAdminCredentials(email, password);
+    if (status === 'not_configured') {
+      return NextResponse.json({ error: 'Authentication is not configured.' }, { status: 500 });
+    }
+    if (status === 'invalid') {
       await sleep(FAILURE_DELAY_MS);
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
-    resetRateLimit('admin-login', ip);
+    await resetRateLimit('admin-login', ip);
 
-    const token = signAdminToken({ role: 'admin' });
+    const token = signAdminToken();
     await recordActivity({
       category: 'admin',
       eventType: 'admin_login',
@@ -51,15 +62,12 @@ export async function POST(request: Request) {
     });
 
     const response = NextResponse.json({ success: true });
-    response.cookies.set(ADMIN_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 60 * 60 * 8,
-      path: '/',
-    });
+    response.cookies.set(ADMIN_COOKIE_NAME, token, adminCookieOptions(ADMIN_SESSION_SECONDS));
     return response;
-  } catch {
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: 'Request payload is too large.' }, { status: 413 });
+    }
     return NextResponse.json({ error: 'Unable to sign in right now.' }, { status: 500 });
   }
 }

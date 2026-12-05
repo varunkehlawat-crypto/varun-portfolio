@@ -14,7 +14,7 @@ import type {
   ActivityCategory,
   ActivityLogRecord,
   ActivityOverviewStats,
-} from '@/backend/lib/portfolio-types';
+} from '@/server/types/portfolio';
 
 interface OverviewTabProps {
   stats: ActivityOverviewStats;

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
-import type { PortfolioPayload } from '@/backend/lib/portfolio-types';
+import type { PortfolioPayload } from '@/server/types/portfolio';
 import type { ParticleShapeId } from '@/src/config/particleScene.config';
 import { GITHUB_USERNAME } from '@/data/profile';
 import { setScrollShape } from '@/frontend/lib/particleShapeStore';

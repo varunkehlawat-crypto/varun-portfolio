@@ -5,6 +5,9 @@ export type MessageStatus = 'unread' | 'read' | 'replied' | 'archived';
 export type ActivityCategory = 'visitor' | 'message' | 'admin';
 export type ProcessIconName = 'compass' | 'layout' | 'sparkles' | 'rocket';
 
+/** Where the data in a response came from. */
+export type DataSource = 'mongodb' | 'fallback';
+
 export interface SiteSettings {
   eyebrow: string;
   headline: string;
@@ -86,5 +89,5 @@ export interface PortfolioPayload {
   projects: CmsProject[];
   skills: CmsSkill[];
   processSteps: CmsProcessStep[];
-  storageMode: 'supabase' | 'memory';
+  source: DataSource;
 }

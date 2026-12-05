@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { ADMIN_COOKIE_NAME, isAdminAuthenticated } from '@/backend/lib/auth';
-import { recordActivity } from '@/backend/lib/portfolio-store';
+import { ADMIN_COOKIE_NAME, adminCookieOptions, isAdminAuthenticated } from '@/server/lib/auth';
+import { recordActivity } from '@/server/services/portfolio';
 
 export async function POST() {
   if (isAdminAuthenticated()) {
@@ -13,12 +13,6 @@ export async function POST() {
   }
 
   const response = NextResponse.json({ success: true });
-  response.cookies.set(ADMIN_COOKIE_NAME, '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    maxAge: 0,
-    path: '/',
-  });
+  response.cookies.set(ADMIN_COOKIE_NAME, '', adminCookieOptions(0));
   return response;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, FileText, Mail } from 'lucide-react';
-import type { CmsProject, CmsSkill, SiteSettings } from '@/backend/lib/portfolio-types';
+import type { CmsProject, CmsSkill, SiteSettings } from '@/server/types/portfolio';
 import { StatCounter } from '@/frontend/components/StatCounter';
 import { trackEvent } from '@/frontend/lib/track';
 

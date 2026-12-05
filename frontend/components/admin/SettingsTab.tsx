@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ExternalLink, Save } from 'lucide-react';
-import type { ParticleDensityPreset, SiteSettings } from '@/backend/lib/portfolio-types';
+import type { ParticleDensityPreset, SiteSettings } from '@/server/types/portfolio';
 
 interface SettingsTabProps {
   settings: SiteSettings;

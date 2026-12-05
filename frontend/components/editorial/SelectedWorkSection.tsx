@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { CmsProject } from '@/backend/lib/portfolio-types';
+import type { CmsProject } from '@/server/types/portfolio';
 import type { ProjectItem } from '@/data/projects';
 import { ProjectCardDeck3D } from './ProjectCardDeck3D';
 import { ProjectCaseStudyModal } from './ProjectCaseStudyModal';

@@ -7,13 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx server/scripts/seed.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.47.0",
+    "mongoose": "^9.13.2",
     "motion": "^13.4.0",
     "next": "14.2.35",
     "react": "^18",
@@ -31,6 +32,7 @@
     "eslint-config-next": "14.2.35",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

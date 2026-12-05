@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/backend/lib/auth';
-import { clearOldActivityLogs, getActivityOverview } from '@/backend/lib/portfolio-store';
-import type { ActivityCategory } from '@/backend/lib/portfolio-types';
+import { isAdminAuthenticated } from '@/server/lib/auth';
+import { clearOldActivityLogs, getActivityOverview } from '@/server/services/portfolio';
+import type { ActivityCategory } from '@/server/types/portfolio';
 
 export const dynamic = 'force-dynamic';
 

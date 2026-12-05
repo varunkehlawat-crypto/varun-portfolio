@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Copy, Mail, RefreshCw, Trash2 } from 'lucide-react';
-import type { ContactMessageRecord, MessageStatus } from '@/backend/lib/portfolio-types';
+import type { ContactMessageRecord, MessageStatus } from '@/server/types/portfolio';
 
 interface MessagesTabProps {
   messages: ContactMessageRecord[];

@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/backend/lib/auth';
+import { isAdminAuthenticated } from '@/server/lib/auth';
+import { asTrimmedString, PayloadTooLargeError, readJsonBody } from '@/server/lib/validation';
 import {
   deleteContactMessageById,
   listContactMessages,
   recordActivity,
   updateContactMessageStatus,
-} from '@/backend/lib/portfolio-store';
-import type { MessageStatus } from '@/backend/lib/portfolio-types';
+} from '@/server/services/portfolio';
+import type { MessageStatus } from '@/server/types/portfolio';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,11 +26,14 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {
-    const body = await request.json().catch(() => null);
-    const id = typeof body?.id === 'string' ? body.id : '';
+    const body = await readJsonBody(request, 4 * 1024);
+    const id = asTrimmedString(body?.id, 120) ?? '';
     const status = typeof body?.status === 'string' ? (body.status as MessageStatus) : 'read';
     if (!id || !VALID_STATUSES.has(status)) {
-      return NextResponse.json({ error: 'Valid message id and status are required.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Valid message id and status are required.' },
+        { status: 400 },
+      );
     }
 
     await updateContactMessageStatus(id, status);
@@ -43,10 +47,10 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to update message status.' },
-      { status: 500 },
-    );
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: 'Request payload is too large.' }, { status: 413 });
+    }
+    return NextResponse.json({ error: 'Failed to update message status.' }, { status: 500 });
   }
 }
 
@@ -56,7 +60,7 @@ export async function DELETE(request: Request) {
   }
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
+    const id = searchParams.get('id')?.trim() ?? '';
     if (!id) {
       return NextResponse.json({ error: 'Message ID is required.' }, { status: 400 });
     }
@@ -71,10 +75,7 @@ export async function DELETE(request: Request) {
     });
 
     return NextResponse.json({ success: true });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to delete message.' },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ error: 'Failed to delete message.' }, { status: 500 });
   }
 }

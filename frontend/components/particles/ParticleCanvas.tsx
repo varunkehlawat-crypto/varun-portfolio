@@ -29,7 +29,7 @@ import {
 } from '@/frontend/lib/particleShapeStore';
 import { generateAllShapeBuffers } from './shapes';
 
-import type { ParticleDensityPreset } from '@/backend/lib/portfolio-types';
+import type { ParticleDensityPreset } from '@/server/types/portfolio';
 
 export interface ParticleCanvasProps {
   tier: 'desktop' | 'tablet' | 'mobile';

@@ -10,9 +10,10 @@ import type {
   CmsProject,
   CmsSkill,
   ContactMessageRecord,
+  DataSource,
   MessageStatus,
   SiteSettings,
-} from '@/backend/lib/portfolio-types';
+} from '@/server/types/portfolio';
 import { AdminShell, type AdminTabId } from '@/frontend/components/admin/AdminShell';
 import { OverviewTab } from '@/frontend/components/admin/OverviewTab';
 import { SettingsTab } from '@/frontend/components/admin/SettingsTab';
@@ -33,7 +34,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AdminTabId>('overview');
   const [loading, setLoading] = useState(true);
-  const [storageMode, setStorageMode] = useState<'supabase' | 'memory'>('memory');
+  const [storageMode, setStorageMode] = useState<DataSource>('fallback');
 
   const [stats, setStats] = useState<ActivityOverviewStats>(DEFAULT_STATS);
   const [logs, setLogs] = useState<ActivityLogRecord[]>([]);
@@ -51,7 +52,7 @@ export default function AdminDashboardPage() {
 
   const authFetch = useCallback(
     async (input: string, init?: RequestInit) => {
-      const res = await fetch(input, init);
+      const res = await fetch(input, { ...init, credentials: 'include' });
       if (res.status === 401) {
         router.replace('/admin');
         throw new Error('Unauthorized');
@@ -83,7 +84,7 @@ export default function AdminDashboardPage() {
         ]);
 
       setSettings(settingsJson.settings);
-      setStorageMode(settingsJson.storageMode || 'memory');
+      setStorageMode(settingsJson.source || 'fallback');
       setProjects(projectsJson.projects || []);
       setSkills(skillsJson.skills || []);
       setProcessSteps(processJson.processSteps || []);
@@ -270,7 +271,7 @@ export default function AdminDashboardPage() {
   }
 
   async function handleLogout() {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
     router.push('/admin');
     router.refresh();
   }

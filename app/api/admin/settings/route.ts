@@ -1,12 +1,18 @@
-import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { isAdminAuthenticated } from '@/backend/lib/auth';
+import { NextResponse } from 'next/server';
+import { isAdminAuthenticated } from '@/server/lib/auth';
+import {
+  asSafeUrl,
+  asTrimmedString,
+  PayloadTooLargeError,
+  readJsonBody,
+} from '@/server/lib/validation';
 import {
   getAdminPortfolioData,
   recordActivity,
   saveSiteSettings,
-} from '@/backend/lib/portfolio-store';
-import type { ParticleDensityPreset } from '@/backend/lib/portfolio-types';
+} from '@/server/services/portfolio';
+import type { ParticleDensityPreset } from '@/server/types/portfolio';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +23,7 @@ export async function GET() {
   const data = await getAdminPortfolioData();
   return NextResponse.json({
     settings: data.settings,
-    storageMode: data.storageMode,
+    source: data.source,
   });
 }
 
@@ -27,8 +33,8 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== 'object') {
+    const body = await readJsonBody(request, 16 * 1024);
+    if (!body) {
       return NextResponse.json({ error: 'Invalid settings payload.' }, { status: 400 });
     }
 
@@ -40,20 +46,36 @@ export async function PATCH(request: Request) {
         : undefined;
 
     const updated = await saveSiteSettings({
-      ...(typeof body.eyebrow === 'string' && { eyebrow: body.eyebrow.trim() }),
-      ...(typeof body.headline === 'string' && { headline: body.headline.trim() }),
-      ...(typeof body.subheadline === 'string' && { subheadline: body.subheadline.trim() }),
+      ...(asTrimmedString(body.eyebrow, 160) !== undefined && {
+        eyebrow: asTrimmedString(body.eyebrow, 160),
+      }),
+      ...(asTrimmedString(body.headline, 200) !== undefined && {
+        headline: asTrimmedString(body.headline, 200),
+      }),
+      ...(asTrimmedString(body.subheadline, 1200) !== undefined && {
+        subheadline: asTrimmedString(body.subheadline, 1200),
+      }),
       ...(typeof body.availabilityEnabled === 'boolean' && {
         availabilityEnabled: body.availabilityEnabled,
       }),
-      ...(typeof body.availabilityLabel === 'string' && {
-        availabilityLabel: body.availabilityLabel.trim(),
+      ...(asTrimmedString(body.availabilityLabel, 160) !== undefined && {
+        availabilityLabel: asTrimmedString(body.availabilityLabel, 160),
       }),
-      ...(typeof body.manifestoText === 'string' && { manifestoText: body.manifestoText.trim() }),
-      ...(typeof body.email === 'string' && { email: body.email.trim() }),
-      ...(typeof body.githubUrl === 'string' && { githubUrl: body.githubUrl.trim() }),
-      ...(typeof body.linkedinUrl === 'string' && { linkedinUrl: body.linkedinUrl.trim() }),
-      ...(typeof body.resumeUrl === 'string' && { resumeUrl: body.resumeUrl.trim() }),
+      ...(asTrimmedString(body.manifestoText, 2000) !== undefined && {
+        manifestoText: asTrimmedString(body.manifestoText, 2000),
+      }),
+      ...(asTrimmedString(body.email, 160) !== undefined && {
+        email: asTrimmedString(body.email, 160),
+      }),
+      ...(asSafeUrl(body.githubUrl) !== undefined && {
+        githubUrl: asSafeUrl(body.githubUrl),
+      }),
+      ...(asSafeUrl(body.linkedinUrl) !== undefined && {
+        linkedinUrl: asSafeUrl(body.linkedinUrl),
+      }),
+      ...(asSafeUrl(body.resumeUrl) !== undefined && {
+        resumeUrl: asSafeUrl(body.resumeUrl),
+      }),
       ...(typeof body.showResumeLink === 'boolean' && { showResumeLink: body.showResumeLink }),
       ...(typeof body.enablePreloader === 'boolean' && {
         enablePreloader: body.enablePreloader,
@@ -71,9 +93,11 @@ export async function PATCH(request: Request) {
     revalidatePath('/');
     return NextResponse.json({ settings: updated });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to save settings.' },
-      { status: 500 },
-    );
+    if (err instanceof PayloadTooLargeError) {
+      return NextResponse.json({ error: 'Settings payload is too large.' }, { status: 413 });
+    }
+    return NextResponse.json({ error: 'Failed to save settings.' }, { status: 500 });
   }
 }
+
+export const PUT = PATCH;

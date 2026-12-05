@@ -9,7 +9,7 @@ import {
   Save,
   Trash2,
 } from 'lucide-react';
-import type { CmsProcessStep, CmsSkill } from '@/backend/lib/portfolio-types';
+import type { CmsProcessStep, CmsSkill } from '@/server/types/portfolio';
 import { TechIcon } from '@/frontend/components/TechIcon';
 
 interface SkillsProcessTabProps {

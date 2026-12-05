@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import type { ParticleDensityPreset } from '@/backend/lib/portfolio-types';
+import type { ParticleDensityPreset } from '@/server/types/portfolio';
 import { RENDER } from '@/src/config/particleScene.config';
 import { useReducedMotion } from '@/frontend/hooks/useReducedMotion';
 import { ParticleErrorBoundary } from './ParticleErrorBoundary';

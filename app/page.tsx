@@ -1,5 +1,5 @@
-import { getPublicPortfolioData } from '@/backend/lib/portfolio-store';
 import { HomePageClient } from '@/frontend/components/editorial/HomePageClient';
+import { getPublicPortfolioData } from '@/server/services/portfolio';
 
 export const revalidate = 60;
 

@@ -1,5 +1,5 @@
 import { Compass, LayoutGrid, Rocket, Sparkles, type LucideIcon } from 'lucide-react';
-import type { CmsProcessStep, ProcessIconName } from '@/backend/lib/portfolio-types';
+import type { CmsProcessStep, ProcessIconName } from '@/server/types/portfolio';
 
 const PROCESS_ICONS: Record<ProcessIconName, LucideIcon> = {
   compass: Compass,
