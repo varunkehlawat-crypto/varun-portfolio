@@ -25,11 +25,11 @@ type TooltipState = {
 const FETCH_TIMEOUT_MS = 8000;
 
 const LEVEL_COLORS = [
-  'rgba(255, 255, 255, 0.05)',
-  'rgba(16, 185, 129, 0.25)',
-  'rgba(16, 185, 129, 0.50)',
-  'rgba(16, 185, 129, 0.78)',
-  '#10b981',
+  'rgba(244, 241, 234, 0.05)',
+  'rgba(232, 85, 46, 0.25)',
+  'rgba(232, 85, 46, 0.48)',
+  'rgba(232, 85, 46, 0.74)',
+  '#E8552E',
 ];
 
 const DAY_LABELS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
@@ -168,25 +168,21 @@ export default function GitHubHeatmap({ username }: { username: string }) {
       label: 'Contributions',
       value: loading ? null : data ? totalCommits.toLocaleString() : '—',
       icon: GitCommit,
-      color: '#10b981',
     },
     {
       label: 'Active Days',
       value: loading ? null : data ? activeDays.toLocaleString() : '—',
       icon: Calendar,
-      color: '#35E4FF',
     },
     {
       label: 'Longest Streak',
       value: loading ? null : data ? `${maxStreak}d` : '—',
       icon: Trophy,
-      color: '#f7c948',
     },
     {
       label: 'Peak Day',
       value: loading ? null : data ? peakDay.toLocaleString() : '—',
       icon: Flame,
-      color: '#f97316',
     },
   ];
 
@@ -195,25 +191,17 @@ export default function GitHubHeatmap({ username }: { username: string }) {
       {/* Header & Stats */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div>
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3"
-            style={{
-              background: 'rgba(16,185,129,0.12)',
-              color: '#34d399',
-              border: '1px solid rgba(16,185,129,0.3)',
-            }}
-          >
-            <GitCommit className="w-3.5 h-3.5" aria-hidden="true" />
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#E8552E] mb-2">
             GitHub Activity
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#EAF0FF]">
-            Contribution <span className="gradient-text">Graph</span>
-          </h2>
+          </p>
+          <h3 className="font-serif text-3xl sm:text-5xl tracking-tight text-[#F4F1EA]">
+            Contribution <span className="italic text-[#E8552E]">graph</span>
+          </h3>
           <a
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm mt-2 inline-flex items-center gap-1.5 font-medium text-emerald-400 hover:text-emerald-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E4FF] rounded"
+            className="text-sm mt-2 inline-flex items-center gap-1.5 font-mono text-[#8E8880] hover:text-[#E8552E] transition-colors"
             style={{ textDecoration: 'none' }}
           >
             <span>github.com/{username}</span>
@@ -223,23 +211,19 @@ export default function GitHubHeatmap({ username }: { username: string }) {
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto">
-          {statItems.map(({ label, value, icon: IconComp, color }) => (
+          {statItems.map(({ label, value, icon: IconComp }) => (
             <div
               key={label}
-              className="p-3 sm:p-4 rounded-xl flex flex-col gap-1"
-              style={{
-                background: 'rgba(255,255,255,0.03)',
-                border: `1px solid ${color}28`,
-              }}
+              className="p-3.5 sm:p-4 rounded-xl bg-[#0E0D0C] border border-[rgba(244,241,234,0.09)] flex flex-col gap-1"
             >
-              <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#96A2C6]">
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#8E8880]">
                 <span>{label}</span>
-                <IconComp className="w-3.5 h-3.5 flex-shrink-0" style={{ color }} aria-hidden="true" />
+                <IconComp className="w-3.5 h-3.5 flex-shrink-0 text-[#E8552E]" aria-hidden="true" />
               </div>
-              <div className="text-lg sm:text-2xl font-black text-[#EAF0FF]">
+              <div className="font-serif text-2xl sm:text-3xl text-[#F4F1EA]">
                 {value === null ? (
                   <span
-                    className="inline-block h-6 w-12 rounded bg-white/10 animate-pulse align-middle"
+                    className="inline-block h-6 w-12 rounded bg-[#131210] animate-pulse align-middle"
                     aria-label={`Loading ${label}`}
                   />
                 ) : (
@@ -254,22 +238,15 @@ export default function GitHubHeatmap({ username }: { username: string }) {
       {/* Main Heatmap Container */}
       <div
         ref={containerRef}
-        className="relative p-5 sm:p-7 rounded-2xl overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, rgba(16,185,129,0.05) 0%, rgba(10,10,26,0.92) 100%)',
-          border: '1px solid rgba(16,185,129,0.2)',
-        }}
+        className="relative p-5 sm:p-7 rounded-2xl overflow-hidden bg-[#0E0D0C] border border-[rgba(244,241,234,0.09)]"
       >
         {/* Loading Skeleton */}
         {loading && (
           <div className="space-y-3 py-4" role="status" aria-label="Loading GitHub contribution graph">
-            <div className="h-3 w-48 rounded bg-white/10 animate-pulse" />
+            <div className="h-3 w-48 rounded bg-[#131210] animate-pulse" />
             <div className="grid grid-cols-12 sm:grid-cols-26 gap-1.5">
               {Array.from({ length: 78 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-3 rounded-sm bg-emerald-500/10 animate-pulse"
-                />
+                <div key={idx} className="h-3 rounded-sm bg-[#131210] animate-pulse" />
               ))}
             </div>
             <span className="sr-only">Loading GitHub contributions</span>
@@ -279,16 +256,16 @@ export default function GitHubHeatmap({ username }: { username: string }) {
         {/* Error State with Profile Link + Retry */}
         {!loading && error && (
           <div className="text-center py-10 px-4 space-y-4">
-            <p className="text-sm text-[#b8c3e0]">
-              Unable to load the live GitHub contribution graph right now. You can view my commits and repositories directly on GitHub.
+            <p className="text-sm text-[#C8C2B8]">
+              Unable to load the live GitHub contribution graph right now. You can view commits and repositories directly on GitHub.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a
                 href={profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-semibold text-[#04060f] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E4FF]"
-                style={{ background: '#10b981', textDecoration: 'none' }}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full text-sm font-medium bg-[#E8552E] text-[#070707] hover:bg-[#FF7849] transition-colors"
+                style={{ textDecoration: 'none' }}
               >
                 <span>View GitHub Profile</span>
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -296,9 +273,9 @@ export default function GitHubHeatmap({ username }: { username: string }) {
               <button
                 type="button"
                 onClick={loadData}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-[#EAF0FF] bg-white/5 border border-white/15 hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E4FF]"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full text-sm font-medium text-[#F4F1EA] border border-[rgba(244,241,234,0.16)] hover:border-[#E8552E] transition-colors"
               >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <RefreshCw className="w-4 h-4 text-[#E8552E]" aria-hidden="true" />
                 <span>Retry</span>
               </button>
             </div>
@@ -310,7 +287,7 @@ export default function GitHubHeatmap({ username }: { username: string }) {
           <div className="overflow-x-auto custom-scrollbar pb-2">
             <div style={{ minWidth: 720 }}>
               {/* Month Header Labels */}
-              <div className="flex mb-2 text-[11px] font-medium text-[#96A2C6]" style={{ paddingLeft: 30 }}>
+              <div className="flex mb-2 font-mono text-[11px] text-[#8E8880]" style={{ paddingLeft: 30 }}>
                 {monthLabels.map((m, i) => (
                   <div
                     key={`${m.name}-${i}`}
@@ -324,7 +301,7 @@ export default function GitHubHeatmap({ username }: { username: string }) {
               {/* Grid Body */}
               <div className="flex gap-2">
                 <div
-                  className="flex flex-col justify-between text-[10px] font-medium py-0.5 text-[#96A2C6]"
+                  className="flex flex-col justify-between font-mono text-[10px] py-0.5 text-[#8E8880]"
                   style={{ width: 22, flexShrink: 0 }}
                 >
                   {DAY_LABELS.map((lbl, idx) => (
@@ -344,11 +321,11 @@ export default function GitHubHeatmap({ username }: { username: string }) {
                             width: 12,
                             height: 12,
                             borderRadius: 3,
-                            background: day ? LEVEL_COLORS[day.level] : 'rgba(255,255,255,0.04)',
+                            background: day ? LEVEL_COLORS[day.level] : 'rgba(244,241,234,0.03)',
                             border:
                               day?.level === 4
-                                ? '1px solid rgba(16,185,129,0.9)'
-                                : '1px solid rgba(255,255,255,0.06)',
+                                ? '1px solid rgba(232,85,46,0.9)'
+                                : '1px solid rgba(244,241,234,0.06)',
                             cursor: day ? 'pointer' : 'default',
                           }}
                           className="transition-transform duration-150 hover:scale-125"
@@ -362,11 +339,11 @@ export default function GitHubHeatmap({ username }: { username: string }) {
               </div>
 
               {/* Footer Legend */}
-              <div className="flex items-center justify-between mt-5 pt-4 border-t border-white/10">
-                <span className="text-xs text-[#96A2C6] font-medium">
-                  Showing <strong className="text-emerald-400 font-semibold">{totalCommits}</strong> contributions in the last year
+              <div className="flex items-center justify-between mt-5 pt-4 border-t border-[rgba(244,241,234,0.09)]">
+                <span className="text-xs text-[#8E8880]">
+                  Showing <strong className="text-[#F4F1EA] font-medium">{totalCommits}</strong> contributions in the last year
                 </span>
-                <div className="flex items-center gap-1.5 text-xs text-[#96A2C6]">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#8E8880]">
                   <span>Less</span>
                   {LEVEL_COLORS.map((bg, idx) => (
                     <div
@@ -376,7 +353,10 @@ export default function GitHubHeatmap({ username }: { username: string }) {
                         height: 11,
                         borderRadius: 3,
                         background: bg,
-                        border: idx === 4 ? '1px solid rgba(16,185,129,0.9)' : '1px solid rgba(255,255,255,0.06)',
+                        border:
+                          idx === 4
+                            ? '1px solid rgba(232,85,46,0.9)'
+                            : '1px solid rgba(244,241,234,0.08)',
                       }}
                     />
                   ))}
@@ -397,19 +377,22 @@ export default function GitHubHeatmap({ username }: { username: string }) {
               transform: 'translate(-50%, -100%)',
               pointerEvents: 'none',
               zIndex: 50,
-              background: 'rgba(10,14,28,0.96)',
-              border: '1px solid rgba(16,185,129,0.4)',
+              background: '#131210',
+              border: '1px solid rgba(232,85,46,0.5)',
               borderRadius: 8,
               padding: '6px 12px',
               whiteSpace: 'nowrap',
             }}
           >
-            <div className="text-xs font-bold" style={{ color: tooltip.count > 0 ? '#34d399' : '#96A2C6' }}>
+            <div
+              className="text-xs font-medium"
+              style={{ color: tooltip.count > 0 ? '#E8552E' : '#8E8880' }}
+            >
               {tooltip.count === 0
                 ? 'No contributions'
                 : `${tooltip.count} contribution${tooltip.count !== 1 ? 's' : ''}`}
             </div>
-            <div className="text-[11px] text-[#96A2C6]">{tooltip.date}</div>
+            <div className="font-mono text-[11px] text-[#8E8880]">{tooltip.date}</div>
           </div>
         )}
       </div>
