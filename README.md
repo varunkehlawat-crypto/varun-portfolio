@@ -1,6 +1,6 @@
 # Varun Kehlawat — Developer Portfolio
 
-Personal portfolio website for **Varun Kehlawat**, Full-Stack Developer and BCA (AI & Data Science) student at K.R. Mangalam University (2025–2028), based in Delhi.
+Personal portfolio website for **Varun Kehlawat**, Full-Stack Developer and BCA (AI & Data Science) student at K.R. Mangalam University (2025–2028).
 
 Live site: [https://varun-portfolio-indol.vercel.app](https://varun-portfolio-indol.vercel.app)
 

@@ -261,7 +261,7 @@ export function ContactSection({ email, linkedin, github }: ContactSectionProps)
             </div>
 
             <div className="relative z-10 pt-4 border-t border-white/[0.08] font-mono text-[11px] text-[#A8A298]">
-              Based in Delhi, India · Typically replies within 24h
+              Based in India · Typically replies within 24h
             </div>
           </div>
 

@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const TITLE = 'Varun Kehlawat — Full-Stack Developer';
 const DESCRIPTION =
-  'Portfolio of Varun Kehlawat, a Full-Stack Developer and BCA (AI & DS) student at K.R. Mangalam University (2025–2028) based in Delhi. Built with React, Next.js, TypeScript, Node.js, and Express.';
+  'Portfolio of Varun Kehlawat, a Full-Stack Developer and BCA (AI & DS) student at K.R. Mangalam University (2025–2028). Built with React, Next.js, TypeScript, Node.js, and Express.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -76,7 +76,6 @@ const personJsonLd = {
   email: `mailto:${PROFILE.email}`,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Delhi',
     addressCountry: 'IN',
   },
   alumniOf: {

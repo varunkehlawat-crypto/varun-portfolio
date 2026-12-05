@@ -25,7 +25,7 @@ export function HeroSection() {
           {/* Eyebrow */}
           <div className="inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#C8C2B8] mb-6 px-3.5 py-1.5 rounded-full glass-card">
             <span className="w-2 h-2 rounded-full bg-[#E8552E] flex-shrink-0" aria-hidden="true" />
-            <span>Full-Stack Developer · Delhi, India</span>
+            <span>Full-Stack Developer · India</span>
           </div>
 
           {/* Single Editorial H1 */}

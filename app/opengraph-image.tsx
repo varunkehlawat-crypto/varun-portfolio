@@ -36,7 +36,7 @@ export default function OpenGraphImage() {
         >
           <span>Full-Stack Developer</span>
           <span style={{ color: '#35322F' }}>•</span>
-          <span style={{ color: '#8E8880' }}>Delhi, India</span>
+          <span style={{ color: '#8E8880' }}>India</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

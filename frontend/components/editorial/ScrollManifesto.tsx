@@ -20,8 +20,6 @@ const MANIFESTO_TOKENS: ManifestoToken[] = [
   { text: '&' },
   { text: 'DS)' },
   { text: 'student' },
-  { text: 'in' },
-  { text: 'Delhi' },
   { text: 'building' },
   { text: 'full-stack', accent: true },
   { text: 'web' },
