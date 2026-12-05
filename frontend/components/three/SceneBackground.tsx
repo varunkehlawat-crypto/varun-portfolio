@@ -59,9 +59,25 @@ export function SceneBackground() {
     const scheduleIdleAndDelay = (tier: Exclude<QualityTier, 'C'>) => {
       if (cancelled) return;
 
+      // Tier B mounts on first user interaction (scroll/pointer/key) so mobile LCP/TBT stay fast
+      if (tier === 'B') {
+        const onFirstInteract = () => {
+          triggerMount();
+        };
+        window.addEventListener('scroll', onFirstInteract, { passive: true, once: true });
+        window.addEventListener('pointerdown', onFirstInteract, { passive: true, once: true });
+        window.addEventListener('keydown', onFirstInteract, { passive: true, once: true });
+        earlyInteractCleanup = () => {
+          window.removeEventListener('scroll', onFirstInteract);
+          window.removeEventListener('pointerdown', onFirstInteract);
+          window.removeEventListener('keydown', onFirstInteract);
+        };
+        return;
+      }
+
       const startDelay = () => {
         if (cancelled) return;
-        const delayMs = tier === 'A' ? PERF.loadDelayMsA : PERF.loadDelayMsB;
+        const delayMs = PERF.loadDelayMsA;
         if (delayMs <= 0) {
           triggerMount();
         } else {
@@ -73,18 +89,6 @@ export function SceneBackground() {
         idleHandle = window.requestIdleCallback(startDelay, { timeout: PERF.idleTimeoutMs });
       } else {
         delayTimer = setTimeout(startDelay, 200);
-      }
-
-      if (tier === 'B') {
-        const onEarlyInteract = () => {
-          triggerMount();
-        };
-        window.addEventListener('scroll', onEarlyInteract, { passive: true, once: true });
-        window.addEventListener('pointerdown', onEarlyInteract, { passive: true, once: true });
-        earlyInteractCleanup = () => {
-          window.removeEventListener('scroll', onEarlyInteract);
-          window.removeEventListener('pointerdown', onEarlyInteract);
-        };
       }
     };
 

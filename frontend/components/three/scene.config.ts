@@ -41,7 +41,7 @@ export const CORE = {
   /** World-space size of the additive radial glow billboard behind the core */
   glowSize: 5,
   /** Peak opacity of the fake-glow halo plane (replaces expensive post-process bloom) */
-  glowIntensity: 0.3,
+  glowIntensity: 0.38,
   /** Breathing cycle duration in seconds for gentle organic scale modulation */
   breathePeriodS: 8,
   /** Relative scale amplitude (+/- 3%) so the core stays calm */
@@ -64,21 +64,21 @@ export const ORBIT = {
     { radius: 4.0, tiltXDeg: 82, tiltZDeg: 40, periodS: 80 },
   ] as readonly OrbitRingConfig[],
   /** Faint orbital guide-ring opacity so orbits read as structure, not clutter */
-  ringOpacity: 0.07,
+  ringOpacity: 0.16,
   /** Smooth circle segments for each orbit ring */
   ringSegments: 96,
   /** World-space size of each billboarded tech icon node */
-  nodeSize: 0.42,
+  nodeSize: 0.58,
   /** Node brightness multipliers for idle, project-focused, and dimmed states */
   nodeIntensity: {
-    idle: 0.75,
+    idle: 0.88,
     focused: 1.0,
     dimmed: 0.22,
   },
   /** Core-to-node link opacity across focus states */
   lineOpacity: {
-    idle: 0.1,
-    focused: 0.55,
+    idle: 0.18,
+    focused: 0.75,
     dimmed: 0.03,
   },
   /** Damping speed for focus/unfocus transitions (higher = snappier highlight) */
@@ -88,9 +88,9 @@ export const ORBIT = {
     /** Seconds for one pulse to travel from core to node */
     periodS: 3.2,
     /** Point size in CSS pixels before DPR scaling */
-    sizePx: 6,
+    sizePx: 8,
     /** Peak pulse opacity on active links */
-    opacity: 0.7,
+    opacity: 0.85,
   },
 } as const;
 
@@ -104,7 +104,7 @@ export const PARTICLES = {
   /** Outer radius of starfield shell for parallax depth */
   radiusMax: 26,
   /** Base sprite size multiplier in shader */
-  sizePx: 22,
+  sizePx: 28,
   /** Slow twinkle period in seconds (kept well below 3 Hz flash limit) */
   twinklePeriodS: 9,
   /** Twinkle opacity modulation depth */
@@ -140,7 +140,7 @@ export const CAMERA = {
   ] as readonly CameraKeyframe[],
   /** Camera keyframes for portrait viewports (aspect < 1): places core below hero CTAs */
   keyframesNarrow: [
-    { position: [0, 0, 10.5], target: [0, 2.6, 0], intensity: 0.6 },
+    { position: [0, 0, 10.5], target: [0, 2.0, 0], intensity: 0.78 },
     { position: [0, 0.5, 11], target: [0, 0, 0], intensity: 0.55 },
     { position: [1.5, -1, 11.5], target: [0, 0.5, 0], intensity: 0.45 },
     { position: [0, 1.5, 13], target: [0, 0, 0], intensity: 0.35 },
@@ -178,8 +178,8 @@ export const PERF = {
   strikes: 2,
   /** Extra delay after idle callback before mounting 3D on Tier A */
   loadDelayMsA: 0,
-  /** Extra delay after idle callback before mounting 3D on Tier B so LCP paints first */
-  loadDelayMsB: 1500,
+  /** Delay (ms) before mounting Tier B if manual delay mode is re-enabled (currently interaction-gated) */
+  loadDelayMsB: 3000,
   /** Maximum timeout for requestIdleCallback before mounting */
   idleTimeoutMs: 2000,
   /** Frame delta clamp in seconds to prevent huge jumps after tab switch */

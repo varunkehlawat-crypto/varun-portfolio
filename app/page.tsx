@@ -90,7 +90,7 @@ export default function HomePage() {
             </a>
 
             {/* Desktop Nav Links */}
-            <div className="hidden md:flex items-center gap-7">
+            <div className="hidden md:flex items-center gap-4 lg:gap-7">
               {NAV_LINKS.map((item) => (
                 <a
                   key={item.label}
@@ -178,7 +178,7 @@ export default function HomePage() {
               className="absolute inset-0 z-[1] pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(7,10,20,0.45) 0%, rgba(7,10,20,0.82) 100%)',
+                  'radial-gradient(ellipse at center, rgba(7,10,20,0.3) 0%, rgba(7,10,20,0.42) 100%)',
               }}
               aria-hidden="true"
             />

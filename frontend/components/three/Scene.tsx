@@ -176,17 +176,24 @@ export default function Scene({ initialTier, onFallback, getScroll, onReady }: S
       lastNow = now;
       const dt = Math.max(0, Math.min(rawDt, PERF.maxDeltaS));
 
-      // Adaptive FPS monitor
-      monitorFrames += 1;
-      monitorElapsed += rawDt;
-      if (monitorElapsed >= PERF.monitorWindowS) {
-        const avgFps = monitorFrames / monitorElapsed;
+      // Ignore single-frame browser stalls (e.g. screenshot capture or tab thaw > 1s)
+      if (rawDt > 1.0) {
         monitorFrames = 0;
         monitorElapsed = 0;
-        if (skipMonitorWindow) {
-          skipMonitorWindow = false;
-        } else if (stepDownQuality(avgFps)) {
-          return;
+        skipMonitorWindow = true;
+      } else {
+        // Adaptive FPS monitor
+        monitorFrames += 1;
+        monitorElapsed += rawDt;
+        if (monitorElapsed >= PERF.monitorWindowS) {
+          const avgFps = monitorFrames / monitorElapsed;
+          monitorFrames = 0;
+          monitorElapsed = 0;
+          if (skipMonitorWindow) {
+            skipMonitorWindow = false;
+          } else if (stepDownQuality(avgFps)) {
+            return;
+          }
         }
       }
 
