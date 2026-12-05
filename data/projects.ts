@@ -12,6 +12,7 @@ export interface ProjectItem {
   repoUrl?: string;
   backendRepoUrl?: string;
   screenshot?: string;
+  previewMode?: 'iframe' | 'screenshot';
   color: string;
   iconName: ProjectIconName;
   featured: boolean;
@@ -36,8 +37,9 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://www.shribalajilogisticsandservices.com/',
     // Private client repository
     repoUrl: undefined,
-    // TODO(varun): Add a 1200x675 screenshot at public/projects/shri-balaji.png and set screenshot: '/projects/shri-balaji.png'
-    screenshot: undefined,
+    // TODO(varun): Replace with higher-res screenshot if needed at public/projects/shri-balaji.jpg
+    screenshot: '/projects/shri-balaji.jpg',
+    previewMode: 'iframe',
     color: '#06b6d4',
     iconName: 'truck',
     featured: true,
@@ -59,8 +61,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://abroadly-sepia.vercel.app/',
     repoUrl: 'https://github.com/varunkehlawat-crypto/Abroadly',
-    // TODO(varun): Add a 1200x675 screenshot at public/projects/abroadly.png and set screenshot: '/projects/abroadly.png'
-    screenshot: undefined,
+    // TODO(varun): Replace with higher-res screenshot if needed at public/projects/abroadly.jpg
+    screenshot: '/projects/abroadly.jpg',
+    previewMode: 'iframe',
     color: '#7c3aed',
     iconName: 'globe',
     featured: true,
@@ -82,8 +85,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     liveUrl: 'https://frontend-hazel-omega-56.vercel.app/auth',
     repoUrl: 'https://github.com/varunkehlawat-crypto/DocBook',
-    // TODO(varun): Add a 1200x675 screenshot at public/projects/docbook.png and set screenshot: '/projects/docbook.png'
-    screenshot: undefined,
+    // TODO(varun): Replace with higher-res screenshot if needed at public/projects/docbook.jpg
+    screenshot: '/projects/docbook.jpg',
+    previewMode: 'iframe',
     color: '#10b981',
     iconName: 'heart-pulse',
     featured: true,
@@ -106,8 +110,9 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://wares-ladger-frontend-theta.vercel.app/',
     repoUrl: 'https://github.com/varunkehlawat-crypto/Wares-Ladger-frontend',
     backendRepoUrl: 'https://github.com/varunkehlawat-crypto/Wares-Ladger-Backend',
-    // TODO(varun): Add a 1200x675 screenshot at public/projects/wares-ledger.png and set screenshot: '/projects/wares-ledger.png'
-    screenshot: undefined,
+    // TODO(varun): Replace with higher-res screenshot if needed at public/projects/wares-ledger.jpg
+    screenshot: '/projects/wares-ledger.jpg',
+    previewMode: 'iframe',
     color: '#f59e0b',
     iconName: 'package',
     featured: true,

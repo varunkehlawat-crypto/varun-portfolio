@@ -6,6 +6,7 @@ const cspHeader = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co",
+  "frame-src 'self' https://www.shribalajilogisticsandservices.com https://abroadly-sepia.vercel.app https://frontend-hazel-omega-56.vercel.app https://wares-ladger-frontend-theta.vercel.app",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
