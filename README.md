@@ -63,6 +63,19 @@ See [`.env.example`](./.env.example):
 - `npm run build` — Run production build (includes strict lint and type checks)
 - `npm run start` — Start production server locally
 
+## 3D Background (Neural Orbit)
+
+The fixed background canvas (`frontend/components/three/`) renders a glowing Fresnel core connected to the technologies in `data/skills.ts` (`PRIMARY_SKILLS`) and highlights matching nodes when hovering, focusing, or tapping cards in `data/projects.ts`.
+
+- **Tuning:** Edit `frontend/components/three/scene.config.ts` (colors, orbit speeds, particle budgets, camera keyframes, DPR caps, FPS thresholds).
+- **Quality Tiers:**
+  - **Tier A** (desktop): 2,500 particles, DPR up to 2.0, antialiasing on.
+  - **Tier B** (mobile / mid-range / stepped down): 800 particles, DPR 1.0–1.5, delayed idle mount.
+  - **Tier C** (`prefers-reduced-motion`, `Save-Data`, no WebGL, or context lost): static CSS gradient poster only.
+- **Query Params for Testing:**
+  - `?tier=a`, `?tier=b`, or `?tier=c` — force a specific quality tier.
+  - `?debug3d=1` — expose `window.__NEURAL_ORBIT__` (`renderer`, `scene`, `tier()`) for inspecting draw calls, triangles, and memory.
+
 ## Deployment (Vercel)
 
 1. Push changes to GitHub and connect the repository in Vercel.
