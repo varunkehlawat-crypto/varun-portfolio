@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <clipPath id="vk-squircle">
+      <rect x="12" y="12" width="488" height="488" rx="108" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#vk-squircle)">
+    <rect x="12" y="12" width="488" height="488" rx="108" fill="#0B0B0A" />
+  </g>
+
+  <rect
+    x="14"
+    y="14"
+    width="484"
+    height="484"
+    rx="106"
+    stroke="#F4F1EA"
+    stroke-opacity="0.14"
+    stroke-width="4"
+  />
+
+  <!-- Left V arm -->
+  <path
+    d="M66 148H116L175 280L149 334L66 148Z"
+    fill="#F4F1EA"
+  />
+
+  <!-- Ember rounded drop inside V notch -->
+  <path
+    d="M174 234C174 224 182 216 192 216C198 216 203 220 205 225L188 264L174 234Z"
+    fill="#E8552E"
+  />
+
+  <!-- Main V right diagonal slash -->
+  <path
+    d="M256 148H308L200 364H148L256 148Z"
+    fill="#F4F1EA"
+  />
+
+  <!-- Small Ember triangle tucked between V base and K stem -->
+  <path
+    d="M214 364H232V326L214 364Z"
+    fill="#E8552E"
+  />
+
+  <!-- K stem with interlocking parallel ear + upper-right diagonal arm -->
+  <path
+    d="M384 148H444L304 276V364H248V304L302 196V228L384 148Z"
+    fill="#F4F1EA"
+  />
+
+  <!-- K lower-right leg -->
+  <path
+    d="M342 258L444 364H388L310 286L342 258Z"
+    fill="#F4F1EA"
+  />
+</svg>

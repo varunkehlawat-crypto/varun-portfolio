@@ -31,10 +31,12 @@ export function Navbar() {
       >
         <a
           href="#top"
-          className="inline-flex items-center min-h-[44px] font-serif text-2xl sm:text-[26px] tracking-tight text-[#F4F1EA] hover:text-[#FF7849] transition-colors"
+          className="inline-flex items-center min-h-[44px] font-serif text-xl sm:text-[25px] tracking-tight text-[#F4F1EA] hover:text-[#FF7849] transition-colors whitespace-nowrap"
           style={{ textDecoration: 'none' }}
         >
-          VARUN<span className="text-[#E8552E]">.</span>
+          <span>
+            Varun <span className="italic text-[#E8552E]">Kehlawat</span>
+          </span>
         </a>
 
         {/* Desktop navigation inside a frosted glass pill */}
