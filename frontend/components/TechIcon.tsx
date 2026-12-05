@@ -89,6 +89,13 @@ export function TechIcon({ iconKey, color = 'currentColor', className = 'w-5 h-5
           <path d="M4.5 12C4.5 13.66 7.86 15 12 15C16.14 15 19.5 13.66 19.5 12" stroke={color} strokeWidth="1.5" />
         </svg>
       );
+    case 'mongodb':
+      return (
+        <svg {...common}>
+          <path d="M12 3C12 3 7.2 7.5 7.2 13C7.2 16.5 9.6 19.2 12 20.5C14.4 19.2 16.8 16.5 16.8 13C16.8 7.5 12 3 12 3Z" stroke={color} strokeWidth="1.6" fill={`${color}1E`} strokeLinejoin="round" />
+          <path d="M12 7.5V21" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
     case 'supabase':
       return (
         <svg {...common}>
