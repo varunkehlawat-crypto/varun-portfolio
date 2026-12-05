@@ -11,26 +11,26 @@ import { useReducedMotion } from '@/frontend/hooks/useReducedMotion';
  */
 export const GLASS_WAVE_CONFIG = {
   perspectivePx: 1400,
-  cardWidthDesktopPx: 224,
-  cardHeightDesktopPx: 296,
-  cardWidthMobilePx: 156,
-  cardHeightMobilePx: 204,
+  cardWidthDesktopPx: 268,
+  cardHeightDesktopPx: 214,
+  cardWidthMobilePx: 196,
+  cardHeightMobilePx: 162,
   baseRotateYDeg: -48,
   peakRotateYDeg: -30,
   pinnedRotateYDeg: -10,
   baseRotateXDeg: 6,
   baseRotateZDeg: -4,
-  liftHeightDesktopPx: 92,
-  liftHeightMobilePx: 46,
+  liftHeightDesktopPx: 86,
+  liftHeightMobilePx: 44,
   peakTranslateZPx: 42,
   pinnedTranslateZPx: 72,
   gaussianSpread: 1.45,
   idleSweepDurationMs: 5000,
   lerpLambda: 7.5,
-  glassBlurPx: 10,
-  glassSaturatePct: 140,
-  glassTopOpacity: 0.095,
-  glassBottomOpacity: 0.54,
+  glassBlurPx: 12,
+  glassSaturatePct: 145,
+  glassTopOpacity: 0.88,
+  glassBottomOpacity: 0.96,
   blurInfluenceThreshold: 0.28,
 };
 
@@ -59,9 +59,9 @@ const DOMAIN_MAP: Record<string, DomainCategory> = {
 };
 
 const GLASS_TINTS = [
-  `linear-gradient(145deg, rgba(255, 255, 255, ${GLASS_WAVE_CONFIG.glassTopOpacity}) 0%, rgba(22, 20, 18, 0.42) 54%, rgba(12, 11, 10, ${GLASS_WAVE_CONFIG.glassBottomOpacity}) 100%)`,
-  `linear-gradient(145deg, rgba(244, 241, 234, ${GLASS_WAVE_CONFIG.glassTopOpacity + 0.015}) 0%, rgba(26, 22, 19, 0.44) 54%, rgba(14, 12, 11, ${GLASS_WAVE_CONFIG.glassBottomOpacity}) 100%)`,
-  `linear-gradient(145deg, rgba(228, 232, 240, ${GLASS_WAVE_CONFIG.glassTopOpacity - 0.01}) 0%, rgba(17, 18, 20, 0.45) 54%, rgba(10, 11, 13, ${GLASS_WAVE_CONFIG.glassBottomOpacity + 0.02}) 100%)`,
+  `linear-gradient(145deg, rgba(30, 28, 26, ${GLASS_WAVE_CONFIG.glassTopOpacity}) 0%, rgba(18, 16, 15, 0.92) 52%, rgba(9, 8, 8, ${GLASS_WAVE_CONFIG.glassBottomOpacity}) 100%)`,
+  `linear-gradient(145deg, rgba(34, 29, 25, ${GLASS_WAVE_CONFIG.glassTopOpacity}) 0%, rgba(21, 17, 15, 0.93) 52%, rgba(10, 9, 8, ${GLASS_WAVE_CONFIG.glassBottomOpacity}) 100%)`,
+  `linear-gradient(145deg, rgba(26, 28, 32, ${GLASS_WAVE_CONFIG.glassTopOpacity}) 0%, rgba(15, 16, 19, 0.93) 52%, rgba(8, 9, 11, ${GLASS_WAVE_CONFIG.glassBottomOpacity + 0.01}) 100%)`,
 ];
 
 function getSkillDomain(skill: CmsSkill): DomainCategory {
@@ -202,13 +202,13 @@ export function TechStackGlassWave3D({ skills, projects }: TechStackGlassWave3DP
       : GLASS_WAVE_CONFIG.cardHeightMobilePx;
 
     const maxSpanX = desktop
-      ? Math.max(160, stageWidth - 260)
-      : Math.max(110, stageWidth - 150);
-    const idealStepX = desktop ? (n <= 5 ? 110 : 68) : n <= 5 ? 54 : 22;
+      ? Math.max(180, stageWidth - 280)
+      : Math.max(100, stageWidth - 170);
+    const idealStepX = desktop ? (n <= 5 ? 120 : 64) : n <= 5 ? 56 : 15;
     const spanX = n > 1 ? Math.min(maxSpanX, (n - 1) * idealStepX) : 0;
-    const maxSpanY = desktop ? 108 : 48;
-    const spanY = n > 1 ? Math.min(maxSpanY, (n - 1) * (desktop ? 8.5 : 4)) : 0;
-    const baseShiftY = desktop ? 64 : 24;
+    const maxSpanY = desktop ? 96 : 40;
+    const spanY = n > 1 ? Math.min(maxSpanY, (n - 1) * (desktop ? 7.5 : 3.5)) : 0;
+    const baseShiftY = desktop ? 52 : 20;
 
     const coords = visibleSkills.map((_, idx) => {
       const norm = n > 1 ? idx / (n - 1) - 0.5 : 0;
@@ -489,7 +489,7 @@ export function TechStackGlassWave3D({ skills, projects }: TechStackGlassWave3DP
           const t = e.touches[0];
           if (t) scrubFromClientX(t.clientX);
         }}
-        className="relative w-full h-[360px] lg:h-[530px] rounded-3xl overflow-hidden bg-[#070707]/85 border border-white/[0.08] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8552E] touch-pan-y select-none"
+        className="relative w-full h-[340px] lg:h-[490px] rounded-3xl overflow-hidden bg-[#070707]/85 border border-white/[0.08] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8552E] touch-pan-y select-none"
       >
         {/* Subtle diffused warm ember / ivory backlight behind the diagonal stack for optical glass refraction */}
         <div
@@ -541,20 +541,31 @@ export function TechStackGlassWave3D({ skills, projects }: TechStackGlassWave3DP
                   aria-label={`${skill.name} (${skill.category}, ${domain}) — ${
                     isPinned ? 'unpin glass pane' : 'inspect glass pane'
                   }`}
-                  className="w-full h-full text-left rounded-[20px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8552E]"
+                  className="w-full h-full text-left rounded-[22px] relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8552E]"
                 >
-                  {/* Inner Smoked Frosted-Glass Surface (selective blur applied by RAF loop) */}
+                  {/* Inner Smoked Frosted-Glass Hardware Slab (selective blur applied by RAF loop) */}
                   <div
                     ref={(el) => {
                       glassSurfaceRefs.current[index] = el;
                     }}
-                    className="relative w-full h-full rounded-[20px] overflow-hidden flex flex-col justify-between p-4 lg:p-5 border-t border-l border-[rgba(244,241,234,0.3)] border-r border-b border-[rgba(255,255,255,0.08)]"
+                    className="relative w-full h-full rounded-[22px] overflow-hidden flex flex-col justify-between p-3.5 lg:p-4 border-t-[1.5px] border-l-[1.5px] border-[rgba(244,241,234,0.34)] border-r border-b border-[rgba(255,255,255,0.08)]"
                     style={{
                       background: GLASS_TINTS[index % GLASS_TINTS.length],
                       boxShadow:
-                        '0 22px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26)',
+                        '0 26px 56px rgba(0, 0, 0, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.28)',
                     }}
                   >
+                    {/* Subtle Micro-Dot Optical Glass Grain */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        backgroundImage:
+                          'radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px)',
+                        backgroundSize: '14px 14px',
+                      }}
+                    />
+
                     {/* Diagonal Internal Light-Reflection Streak */}
                     <div
                       ref={(el) => {
@@ -563,9 +574,9 @@ export function TechStackGlassWave3D({ skills, projects }: TechStackGlassWave3DP
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 transition-opacity duration-150"
                       style={{
-                        opacity: 0.25,
+                        opacity: 0.35,
                         background:
-                          'linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 58%)',
+                          'linear-gradient(132deg, rgba(255, 255, 255, 0.14) 0%, rgba(244, 241, 234, 0.05) 26%, transparent 56%)',
                       }}
                     />
 
@@ -575,43 +586,72 @@ export function TechStackGlassWave3D({ skills, projects }: TechStackGlassWave3DP
                         rimGlowRefs.current[index] = el;
                       }}
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[20px] border border-[#E8552E]/70 shadow-[inset_0_0_24px_rgba(232,85,46,0.22)]"
+                      className="pointer-events-none absolute inset-0 rounded-[22px] border border-[#E8552E]/75 shadow-[inset_0_0_26px_rgba(232,85,46,0.24)]"
                       style={{ opacity: 0 }}
                     />
 
-                    {/* Top Exposed Corner: Local Tech SVG Badge + Clean Name */}
-                    <div className="relative z-10 flex items-center gap-2.5">
-                      <div className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl bg-white/[0.08] border border-white/[0.2] flex items-center justify-center flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
-                        <TechIcon
-                          iconKey={skill.iconKey}
-                          color={isPrimary ? '#FF7849' : '#F4F1EA'}
-                          className="w-5 h-5"
-                        />
-                      </div>
-                      <span className="font-sans text-xs lg:text-sm font-semibold text-[#F4F1EA] leading-tight truncate">
-                        {skill.name}
-                      </span>
+                    {/* Subtle Oversized Watermark Icon */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-3 -right-3 opacity-[0.06]"
+                    >
+                      <TechIcon
+                        iconKey={skill.iconKey}
+                        color={isPrimary ? '#FF7849' : '#F4F1EA'}
+                        className="w-20 h-20 lg:w-24 lg:h-24"
+                      />
                     </div>
 
-                    {/* Mid Etched Frosted-Glass Band */}
-                    <div className="relative z-10 -mx-4 lg:-mx-5 px-4 lg:px-5 py-2.5 bg-white/[0.055] border-y border-white/[0.12] flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono text-[10px] lg:text-[11px] uppercase tracking-[0.2em] ${
-                          isPrimary ? 'text-[#FF7849]' : 'text-[#D6D0C6]'
-                        }`}
-                      >
-                        {skill.category}
-                      </span>
-                      <span className="font-mono text-[10px] text-white/45">
+                    {/* Top Row: Frosted Icon Squircle + Editorial Serif Name + Mono Index */}
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 lg:w-11 lg:h-11 rounded-xl lg:rounded-2xl bg-gradient-to-br from-white/[0.14] to-white/[0.03] border border-white/[0.22] flex items-center justify-center flex-shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                          <TechIcon
+                            iconKey={skill.iconKey}
+                            color={isPrimary ? '#FF7849' : '#F4F1EA'}
+                            className="w-4 h-4 lg:w-5 lg:h-5"
+                          />
+                        </div>
+                        <span className="font-serif text-lg lg:text-2xl tracking-[-0.01em] text-[#F4F1EA] leading-none truncate">
+                          {skill.name}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-white/45 flex-shrink-0">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                     </div>
 
-                    {/* Bottom Domain Micro-Label */}
-                    <div className="relative z-10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#B8B2A8]">
+                    {/* Center Section: Frosted Status Pill + Concise Evidence Snippet */}
+                    <div className="relative z-10 flex flex-col gap-1.5 my-auto py-1">
+                      <div className="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14]">
+                        <span
+                          aria-hidden="true"
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isPrimary
+                              ? 'bg-[#FF7849] shadow-[0_0_8px_rgba(255,120,73,0.9)]'
+                              : 'bg-[#F4F1EA]/70'
+                          }`}
+                        />
+                        <span
+                          className={`font-mono text-[9px] lg:text-[10px] uppercase tracking-[0.18em] ${
+                            isPrimary ? 'text-[#FF7849]' : 'text-[#D6D0C6]'
+                          }`}
+                        >
+                          {skill.category}
+                        </span>
+                      </div>
+                      <p className="font-sans text-[10px] lg:text-[11px] leading-snug text-[#D6D0C6]/85 line-clamp-2">
+                        {skill.evidence}
+                      </p>
+                    </div>
+
+                    {/* Bottom Footer: Hairline Separator + Domain & Pinned Indicator */}
+                    <div className="relative z-10 border-t border-white/[0.09] pt-2 flex items-center justify-between font-mono text-[9px] lg:text-[10px] uppercase tracking-[0.16em] text-[#B8B2A8]">
                       <span>{domain}</span>
-                      {isPinned && (
+                      {isPinned ? (
                         <span className="text-[#FF7849] font-semibold">Pinned</span>
+                      ) : (
+                        <span className="text-white/35">Glass</span>
                       )}
                     </div>
                   </div>
