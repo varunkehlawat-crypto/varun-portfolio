@@ -91,7 +91,11 @@ export function HomePageClient({ initialData }: HomePageClientProps) {
           <CapabilitiesSection />
           <SelectedWorkSection projects={projects} />
           <ProcessSection steps={processSteps} />
-          <TechStackSection skills={skills} githubUsername={githubUsername} />
+          <TechStackSection
+            skills={skills}
+            projects={projects}
+            githubUsername={githubUsername}
+          />
           <ContactSection
             email={settings.email}
             linkedin={settings.linkedinUrl}
