@@ -16,7 +16,6 @@
     "lucide-react": "^1.47.0",
     "motion": "^13.4.0",
     "next": "14.2.35",
-    "qrcode.react": "^4.2.0",
     "react": "^18",
     "react-dom": "^18",
     "three": "^0.186.0"
