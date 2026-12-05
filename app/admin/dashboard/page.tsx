@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
+import { TechIcon } from '@/frontend/components/TechIcon';
 
 type Project = { id: string; title: string; desc: string; url: string; tags: string[]; featured: boolean; color: string };
 type Skill = { id: string; name: string; icon: string; color: string };
@@ -100,25 +101,16 @@ function autoResolveSkillIcon(name: string) {
   const clean = name.trim().toLowerCase();
   if (!clean) return { icon: '', color: '#7c3aed' };
 
-  if (clean === 'java') {
-    return {
-      icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg',
-      color: '#e76f51',
-    };
-  }
-
   if (BRAND_ICON_MAP[clean]) {
     const item = BRAND_ICON_MAP[clean];
-    const hex = item.color.replace('#', '');
     return {
-      icon: `https://cdn.simpleicons.org/${item.slug}/${hex}`,
+      icon: clean.replace(/[^a-z0-9]/g, ''),
       color: item.color,
     };
   }
 
-  const slug = clean.replace(/[^a-z0-9]/g, '');
   return {
-    icon: `https://cdn.simpleicons.org/${slug}`,
+    icon: clean.replace(/[^a-z0-9]/g, ''),
     color: '#a78bfa',
   };
 }
@@ -292,7 +284,7 @@ export default function AdminDashboard() {
                 {(['name', 'title', 'email', 'linkedin', 'instagram'] as const).map(field => (
                   <div key={field}>
                     <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>{field}</label>
-                    <input style={INPUT_STYLE} value={(data.hero as any)[field] || ''} onChange={e => setData(d => d ? { ...d, hero: { ...d.hero, [field]: e.target.value } } : d)} />
+                    <input style={INPUT_STYLE} value={data.hero[field] || ''} onChange={e => setData(d => d ? { ...d, hero: { ...d.hero, [field]: e.target.value } } : d)} />
                   </div>
                 ))}
                 <div>
@@ -338,8 +330,14 @@ export default function AdminDashboard() {
                 {(['title', 'desc', 'url', 'color'] as const).map(field => (
                   <div key={field}>
                     <label style={{ display: 'block', color: '#9290b0', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>{field}</label>
-                    <input style={INPUT_STYLE} value={((editingProject || newProject) as any)[field] || ''}
-                      onChange={e => editingProject ? setEditingProject({ ...editingProject, [field]: e.target.value }) : setNewProject(p => ({ ...p, [field]: e.target.value }))} />
+                    <input style={INPUT_STYLE} value={(editingProject || newProject)[field] || ''}
+                      onChange={e => {
+                        if (editingProject) {
+                          setEditingProject({ ...editingProject, [field]: e.target.value });
+                        } else {
+                          setNewProject(p => ({ ...p, [field]: e.target.value }));
+                        }
+                      }} />
                   </div>
                 ))}
                 <div>
@@ -348,7 +346,11 @@ export default function AdminDashboard() {
                     value={((editingProject || newProject).tags || []).join(', ')}
                     onChange={e => {
                       const tags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
-                      editingProject ? setEditingProject({ ...editingProject, tags }) : setNewProject(p => ({ ...p, tags }));
+                      if (editingProject) {
+                        setEditingProject({ ...editingProject, tags });
+                      } else {
+                        setNewProject(p => ({ ...p, tags }));
+                      }
                     }} />
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
@@ -366,14 +368,10 @@ export default function AdminDashboard() {
         {tab === 'skills' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} key="skills" style={{ display: 'grid', gap: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 12 }}>
-              {data.skills.map((s: any) => (
+              {data.skills.map((s: Skill) => (
                 <div key={s.id || s.name} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    {s.icon && s.icon.startsWith('http') ? (
-                      <img src={s.icon} alt={s.name} style={{ width: 22, height: 22, objectFit: 'contain' }} />
-                    ) : (
-                      <span style={{ fontSize: 20 }}>{s.icon}</span>
-                    )}
+                    <TechIcon iconKey={s.icon || s.name} color={s.color || '#ffffff'} className="w-5 h-5" />
                     <span style={{ fontWeight: 600, fontSize: 13, color: s.color || '#fff' }}>{s.name}</span>
                   </div>
                   <button onClick={() => deleteSkill(s.id || s.name)} style={{ ...BTN('danger'), padding: '4px 8px', fontSize: 11 }}>✕</button>
@@ -419,11 +417,7 @@ export default function AdminDashboard() {
               {newSkill.name && (
                 <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(255,255,255,0.04)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
                   <span style={{ fontSize: 11, color: '#9290b0', fontWeight: 600 }}>PREVIEW:</span>
-                  {newSkill.icon && newSkill.icon.startsWith('http') ? (
-                    <img src={newSkill.icon} alt="Preview" style={{ width: 22, height: 22, objectFit: 'contain' }} />
-                  ) : (
-                    <span>{newSkill.icon}</span>
-                  )}
+                  <TechIcon iconKey={newSkill.icon || newSkill.name || ''} color={newSkill.color || '#ffffff'} className="w-5 h-5" />
                   <span style={{ fontSize: 13, fontWeight: 700, color: newSkill.color || '#fff' }}>{newSkill.name}</span>
                 </div>
               )}
