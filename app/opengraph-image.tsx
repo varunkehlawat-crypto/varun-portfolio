@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            React · Next.js · TypeScript · Node.js · Express · SQLite · Supabase
+            React · Next.js · TypeScript · Node.js · Express · MongoDB · Supabase
           </div>
         </div>
 

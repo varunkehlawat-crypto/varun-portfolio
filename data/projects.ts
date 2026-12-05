@@ -66,24 +66,23 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
   },
   {
-    id: 'medicare-app',
-    title: 'MediCare Family',
+    id: 'docbook',
+    title: 'DocBook — Doctor Appointment System',
     summary:
-      'Full-stack medicine reminder and family health tracker with scheduled doses and read-only family sharing.',
+      'Full-stack MERN appointment booking platform with role-based workflows for Patients, Doctors, and Admins.',
     problem:
-      'Families caring for elders or dependents struggle to keep track of daily medication schedules and verify whether doses were taken on time.',
-    role: 'Solo Full-Stack Developer — built the SQLite schema, Express REST API, JWT auth, and React dashboard.',
-    techStack: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'SQLite', 'JWT'],
+      'Clinics need a single system where patients can book real-time slots without double-booking, doctors can manage daily queues, and admins can track clinic reports.',
+    role: 'Solo Full-Stack Developer — designed Mongoose schemas, Express REST API with JWT access/refresh tokens and RBAC, and the React frontend.',
+    techStack: ['React', 'Vite', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'JWT'],
     features: [
-      'Patient profiles with customizable medicine schedules and daily dose times',
-      'Daily dashboard to track and mark scheduled doses as Taken or Missed',
-      'Invite-code family sharing so relatives can join with a read-only view',
-      'JWT authentication with bcryptjs password hashing and built-in node:sqlite storage',
+      'Patients: search doctors by name or specialisation, view live slots, book, reschedule, or cancel',
+      'Doctors: manage Today/Upcoming/Past queues, mark visits completed, and set weekly availability',
+      'Admins: clinic-wide directories and monthly reports powered by a MongoDB aggregation pipeline',
+      'Partial unique compound index in MongoDB to prevent double-booking active slots, plus JWT access/refresh auth',
     ],
-    // TODO(varun): Add liveUrl once medicare-app is deployed publicly
-    liveUrl: undefined,
-    repoUrl: 'https://github.com/varunkehlawat-crypto/medicare-app',
-    // TODO(varun): Add a 1200x675 screenshot at public/projects/medicare.png and set screenshot: '/projects/medicare.png'
+    liveUrl: 'https://frontend-hazel-omega-56.vercel.app/auth',
+    repoUrl: 'https://github.com/varunkehlawat-crypto/DocBook',
+    // TODO(varun): Add a 1200x675 screenshot at public/projects/docbook.png and set screenshot: '/projects/docbook.png'
     screenshot: undefined,
     color: '#10b981',
     iconName: 'heart-pulse',
