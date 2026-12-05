@@ -29,12 +29,12 @@ export function HeroSection() {
           </div>
 
           {/* Single Editorial H1 */}
-          <h1 className="font-serif text-5xl xs:text-6xl sm:text-7xl md:text-[84px] leading-[0.98] tracking-tight text-[#F4F1EA] mb-6">
+          <h1 className="font-serif text-[42px] xs:text-5xl sm:text-7xl md:text-[84px] leading-[1.02] tracking-tight text-[#F4F1EA] mb-6 min-h-[136px] sm:min-h-[172px]">
             Building <span className="italic text-[#E8552E]">end-to-end</span> web systems.
           </h1>
 
           {/* Grounded positioning subline */}
-          <p className="text-base sm:text-lg leading-relaxed text-[#C8C2B8] max-w-xl mb-9">
+          <p className="text-base sm:text-lg leading-relaxed text-[#C8C2B8] max-w-xl mb-9 min-h-[132px] sm:min-h-[88px]">
             {PROFILE.heroBio}
           </p>
 

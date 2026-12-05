@@ -110,7 +110,7 @@ export function ScrollManifesto() {
           {MANIFESTO_TOKENS.map((token, index) => {
             const isLit = index < litCount;
             const colorClass = !isLit
-              ? 'text-[#35322F]'
+              ? 'text-[#666058]'
               : token.accent
                 ? 'italic text-[#E8552E]'
                 : 'text-[#F4F1EA]';
