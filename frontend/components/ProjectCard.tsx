@@ -14,6 +14,25 @@ import {
 import type { ProjectItem, ProjectIconName } from '@/data/projects';
 import { setFocusedProject } from '@/frontend/lib/projectFocusStore';
 
+function toLinear(channel: number): number {
+  const srgb = channel / 255;
+  return srgb <= 0.03928 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+}
+
+function getReadableTextColor(hex: string): '#04060f' | '#ffffff' {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#04060f';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some(Number.isNaN)) return '#04060f';
+
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  const contrastWhite = 1.05 / (luminance + 0.05);
+  const contrastDark = (luminance + 0.05) / 0.053;
+  return contrastWhite > contrastDark ? '#ffffff' : '#04060f';
+}
+
 function getProjectIcon(iconName: ProjectIconName) {
   switch (iconName) {
     case 'globe':
@@ -141,7 +160,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
             className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#35E4FF]"
             style={{
               background: project.color,
-              color: '#04060f',
+              color: getReadableTextColor(project.color),
               textDecoration: 'none',
             }}
           >
