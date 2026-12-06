@@ -1,0 +1,32 @@
+# Varun Kehlawat — Full-Stack MERN & AI Developer
+
+> Varun Kehlawat is a Full-Stack Developer and BCA (AI & Data Science) student at K.R. Mangalam University (2025–2028) based in India. He builds and deploys full-stack web applications using React, Next.js, TypeScript, Node.js, Express, and MongoDB.
+
+## Profile
+- **Name:** Varun Kehlawat
+- **Role:** Full-Stack MERN & AI Developer (React, Next.js, Node.js, Express, MongoDB)
+- **Education:** BCA (AI & Data Science), K.R. Mangalam University (2025–2028)
+- **Location:** India
+- **Availability:** Open to Full-Stack Internships, Fresher Roles, and Freelance Projects
+- **Website:** https://varun-portfolio-indol.vercel.app
+- **GitHub:** https://github.com/varunkehlawat-crypto
+- **LinkedIn:** https://www.linkedin.com/in/varun-kehlawat-662a81379/
+- **Email:** varunkehlawat@gmail.com
+
+## Technical Skills
+- **Primary Stack:** React, Next.js, TypeScript, JavaScript, Node.js, Express, MongoDB, PostgreSQL, Supabase, Tailwind CSS, Git
+- **Additional / Coursework Tools:** Vite, Three.js (AI-assisted 3D visuals), Python
+
+## Featured Projects
+1. **Shri Balaji Logistics & Services** — Live client website and JWT-protected Express admin dashboard for a transport and logistics business, including a 10-issue security audit (secrets management, bcrypt, rate limiting, CORS hardening).
+   - Live: https://www.shribalajilogisticsandservices.com/
+2. **Abroadly** — Full-stack study-abroad platform for comparing destinations, universities, and courses with wishlist CRUD and PostgreSQL inquiry workflows.
+   - Live: https://abroadly-sepia.vercel.app/
+   - GitHub: https://github.com/varunkehlawat-crypto/Abroadly
+3. **DocBook — Doctor Appointment System** — Full-stack MERN healthcare appointment booking system with Patient, Doctor, and Admin role-based access control, JWT access/refresh tokens, and MongoDB aggregation reports.
+   - Live: https://frontend-hazel-omega-56.vercel.app/auth
+   - GitHub: https://github.com/varunkehlawat-crypto/DocBook
+4. **Wares Ledger (Product Shelf)** — Full-stack RESTful CRUD inventory catalog built with React, Vite, Node.js, and Express.
+   - Live: https://wares-ladger-frontend-theta.vercel.app/
+   - Frontend GitHub: https://github.com/varunkehlawat-crypto/Wares-Ladger-frontend
+   - Backend GitHub: https://github.com/varunkehlawat-crypto/Wares-Ladger-Backend
