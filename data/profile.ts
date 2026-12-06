@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://varun-portfolio-indol.vercel.app';
+export const SITE_URL = 'https://varun-portfolio-ten-xi.vercel.app';
 export const GITHUB_USERNAME = 'varunkehlawat-crypto';
 export const GITHUB_URL = `https://github.com/${GITHUB_USERNAME}`;
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/varun-kehlawat-662a81379/';

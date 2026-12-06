@@ -86,7 +86,7 @@ export default function OpenGraphImage() {
             color: '#8E8880',
           }}
         >
-          <span>varun-portfolio-indol.vercel.app</span>
+          <span>varun-portfolio-ten-xi.vercel.app</span>
           <span style={{ color: '#F4F1EA' }}>github.com/varunkehlawat-crypto</span>
         </div>
       </div>

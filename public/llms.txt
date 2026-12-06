@@ -8,7 +8,7 @@
 - **Education:** BCA (AI & Data Science), K.R. Mangalam University (2025–2028)
 - **Location:** India
 - **Availability:** Open to Full-Stack Internships, Fresher Roles, and Freelance Projects
-- **Website:** https://varun-portfolio-indol.vercel.app
+- **Website:** https://varun-portfolio-ten-xi.vercel.app
 - **GitHub:** https://github.com/varunkehlawat-crypto
 - **LinkedIn:** https://www.linkedin.com/in/varun-kehlawat-662a81379/
 - **Email:** varunkehlawat@gmail.com

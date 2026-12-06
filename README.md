@@ -2,7 +2,7 @@
 
 Full-stack developer portfolio built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **Three.js**, **Motion**, and **MongoDB Atlas (Mongoose)**.
 
-Live site: [https://varun-portfolio-indol.vercel.app](https://varun-portfolio-indol.vercel.app)
+Live site: [https://varun-portfolio-ten-xi.vercel.app](https://varun-portfolio-ten-xi.vercel.app)
 
 ## Features
 
@@ -55,7 +55,7 @@ Vercel production functions run on a read-only filesystem and across ephemeral i
 | `ADMIN_EMAIL` | Server only | Admin sign-in email verified on `/api/admin/login` |
 | `ADMIN_PASSWORD_HASH` | Server only | `bcryptjs` hash (`cost >= 12`) for `/admin` login |
 | `JWT_SECRET` | Server only | `>= 32` char secret signing `HttpOnly` admin session cookies (`24h`) |
-| `FRONTEND_URL` | Server | Canonical frontend URL (e.g. `https://varun-portfolio-indol.vercel.app`) |
+| `FRONTEND_URL` | Server | Canonical frontend URL (e.g. `https://varun-portfolio-ten-xi.vercel.app`) |
 
 ## Scripts
 
